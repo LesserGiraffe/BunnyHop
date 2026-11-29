@@ -98,11 +98,11 @@ public class BhScriptRepositoryImpl implements BhScriptRepository {
 
   @Override
   public boolean allExist(String... scriptNames) {
-    return allExistWithHandler(name -> {}, scriptNames);
+    return allExist(name -> {}, scriptNames);
   }
 
   @Override
-  public boolean allExistWithHandler(Consumer<String> onNodeNotFound, String... scriptNames) {
+  public boolean allExist(Consumer<String> onNodeNotFound, String... scriptNames) {
     boolean allFound = true;
     for (String scriptName : scriptNames) {
       boolean found = scriptNameToScript.get(scriptName) != null;
@@ -126,6 +126,6 @@ public class BhScriptRepositoryImpl implements BhScriptRepository {
         .filter(scriptName -> scriptName != null && !scriptName.isEmpty())
         .toArray(String[]::new);
 
-    return allExistWithHandler(onScriptNotFound, scriptNamesFiltered);
+    return allExist(onScriptNotFound, scriptNamesFiltered);
   }  
 }

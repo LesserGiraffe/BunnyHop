@@ -20,35 +20,6 @@ import static net.seapanda.bunnyhop.common.configuration.BhConstants.Compile.Con
 import static net.seapanda.bunnyhop.common.configuration.BhConstants.Compile.ConfigFile.ID_REMOTE;
 import static net.seapanda.bunnyhop.common.configuration.BhConstants.Message.LOG_FILE_SIZE_LIMIT;
 import static net.seapanda.bunnyhop.common.configuration.BhConstants.Message.MAX_LOG_FILE_NUM;
-import static net.seapanda.bunnyhop.common.configuration.BhConstants.Path.Dir.BH_DEF;
-import static net.seapanda.bunnyhop.common.configuration.BhConstants.Path.Dir.BH_RUNTIME;
-import static net.seapanda.bunnyhop.common.configuration.BhConstants.Path.Dir.COMPILE;
-import static net.seapanda.bunnyhop.common.configuration.BhConstants.Path.Dir.CONNECTOR_DEF;
-import static net.seapanda.bunnyhop.common.configuration.BhConstants.Path.Dir.EVENT_HANDLERS;
-import static net.seapanda.bunnyhop.common.configuration.BhConstants.Path.Dir.FXML;
-import static net.seapanda.bunnyhop.common.configuration.BhConstants.Path.Dir.LANGUAGE;
-import static net.seapanda.bunnyhop.common.configuration.BhConstants.Path.Dir.LOG;
-import static net.seapanda.bunnyhop.common.configuration.BhConstants.Path.Dir.NODE_DEF;
-import static net.seapanda.bunnyhop.common.configuration.BhConstants.Path.Dir.NODE_STYLE_DEF;
-import static net.seapanda.bunnyhop.common.configuration.BhConstants.Path.Dir.SETTINGS;
-import static net.seapanda.bunnyhop.common.configuration.BhConstants.Path.Dir.TEMPLATE_NODE_LIST;
-import static net.seapanda.bunnyhop.common.configuration.BhConstants.Path.Dir.VIEW;
-import static net.seapanda.bunnyhop.common.configuration.BhConstants.Path.File.BH_SETTINGS_JSON;
-import static net.seapanda.bunnyhop.common.configuration.BhConstants.Path.File.BH_SIM_SETTINGS_JSON;
-import static net.seapanda.bunnyhop.common.configuration.BhConstants.Path.File.CALL_STACK_VIEW_FXML;
-import static net.seapanda.bunnyhop.common.configuration.BhConstants.Path.File.COMPILE_JSON;
-import static net.seapanda.bunnyhop.common.configuration.BhConstants.Path.File.DEBUG_WINDOW_FXML;
-import static net.seapanda.bunnyhop.common.configuration.BhConstants.Path.File.FOUNDATION_FXML;
-import static net.seapanda.bunnyhop.common.configuration.BhConstants.Path.File.LANGUAGE_FILE;
-import static net.seapanda.bunnyhop.common.configuration.BhConstants.Path.File.LOG_MSG;
-import static net.seapanda.bunnyhop.common.configuration.BhConstants.Path.File.NODE_LANGUAGE_FILE;
-import static net.seapanda.bunnyhop.common.configuration.BhConstants.Path.File.NODE_SELECTION_VIEW_FXML;
-import static net.seapanda.bunnyhop.common.configuration.BhConstants.Path.File.NODE_SHIFTER_FXML;
-import static net.seapanda.bunnyhop.common.configuration.BhConstants.Path.File.PRIVATE_TEMPLATE_BUTTON_FXML;
-import static net.seapanda.bunnyhop.common.configuration.BhConstants.Path.File.SIM_LANGUAGE_FILE;
-import static net.seapanda.bunnyhop.common.configuration.BhConstants.Path.File.TEMPLATE_NODE_LIST_JSON;
-import static net.seapanda.bunnyhop.common.configuration.BhConstants.Path.File.VARIABLE_INSPECTION_VIEW_FXML;
-import static net.seapanda.bunnyhop.common.configuration.BhConstants.Path.File.WORKSPACE_FXML;
 import static net.seapanda.bunnyhop.utility.Utility.execPath;
 
 import com.google.gson.Gson;
@@ -118,7 +89,6 @@ import net.seapanda.bunnyhop.nodeselection.model.JsonBhNodeCategoryTree;
 import net.seapanda.bunnyhop.nodeselection.view.BhNodeCategoryBuilder;
 import net.seapanda.bunnyhop.nodeselection.view.FxmlBhNodeSelectionViewFactory;
 import net.seapanda.bunnyhop.runtime.api.message.BhProgramEvent;
-import net.seapanda.bunnyhop.service.FileCollector;
 import net.seapanda.bunnyhop.service.KeyCodeConverter;
 import net.seapanda.bunnyhop.service.LogManager;
 import net.seapanda.bunnyhop.service.accesscontrol.TransactionManagerImpl;
@@ -165,43 +135,25 @@ public class AppMain extends Application {
   @Override
   public void start(Stage stage) throws Exception {
     var msgService = new BhMessageService();
-    Path logDir = Paths.get(execPath, LOG, BhConstants.APP_NAME);
-    var logger = new FileLogger(logDir, LOG_MSG, LOG_FILE_SIZE_LIMIT, MAX_LOG_FILE_NUM);
+    final AppManifest manifest = AppManifest.create(Path.of(execPath, "Manifest.json"));
+    final NodeManifest nodeManifest = NodeManifest.create(manifest.nodeManifest);
+    var logger = new FileLogger(
+        manifest.log.dir, manifest.log.filePrefix, LOG_FILE_SIZE_LIMIT, MAX_LOG_FILE_NUM);
     try {
-      Path settingFilePath = Paths.get(execPath, SETTINGS, BH_SETTINGS_JSON);
-      BhSettings settings = importFromJson(new BhSettings(), settingFilePath);
+      BhSettings settings = importFromJson(new BhSettings(), manifest.settings.app);
       String language = settings.language.get();
-      Path textDbFile = Paths.get(execPath, LANGUAGE, language, LANGUAGE_FILE);
-      final var textDb = new JsonTextDatabase(textDbFile);
+      final Path appLangFile =
+          manifest.locales.dir.resolve(language).resolve(manifest.locales.fileName);
+      final Path nodeLangFile =
+          nodeManifest.locales.dir.resolve(language).resolve(nodeManifest.locales.fileName);
+      final Path simLanguageFile = Paths.get(execPath, "language", language, "BhSimulator.json");
+
+      final var textDb = new JsonTextDatabase(appLangFile);
       TextDefs.setTextDatabase(textDb);
       TextFetcher.setTextDatabase(textDb);
       LogManager.initialize(logger);
 
-      final Path fxmlDir = Paths.get(execPath, VIEW, FXML);
-      var fxmlCollector = new FileCollector(fxmlDir, "fxml");
-      final Path guiDefFile = fxmlCollector.getFilePath(FOUNDATION_FXML);
-      final Path debugDefFile = fxmlCollector.getFilePath(DEBUG_WINDOW_FXML);
-      final Path wsViewFile = fxmlCollector.getFilePath(WORKSPACE_FXML);
-      final Path btnFile = fxmlCollector.getFilePath(PRIVATE_TEMPLATE_BUTTON_FXML);
-      final Path nodeShifterViewFile = fxmlCollector.getFilePath(NODE_SHIFTER_FXML);
-      final Path nodeSelectionViewFile = fxmlCollector.getFilePath(NODE_SELECTION_VIEW_FXML);
-      final Path callStackViewFile = fxmlCollector.getFilePath(CALL_STACK_VIEW_FXML);
-      final Path varInspectionViewFile = fxmlCollector.getFilePath(VARIABLE_INSPECTION_VIEW_FXML);
-      final Path[] scriptDirs = new Path[] {
-        Paths.get(execPath, BH_DEF, EVENT_HANDLERS),
-        Paths.get(execPath, BH_DEF, TEMPLATE_NODE_LIST),
-        Paths.get(execPath, BH_RUNTIME)};
-      final Path viewStyleDir = Paths.get(execPath, VIEW, NODE_STYLE_DEF, settings.language.get());
-      final Path nodeSelectionFile =
-          Paths.get(execPath, BH_DEF, TEMPLATE_NODE_LIST, TEMPLATE_NODE_LIST_JSON);
-      final Path nodeDir = Paths.get(execPath, BH_DEF, NODE_DEF);
-      final Path cnctrDir = Paths.get(execPath, BH_DEF, CONNECTOR_DEF);
-      final Path compileConfigFile = Paths.get(execPath, BH_DEF, COMPILE, COMPILE_JSON);
-      final Path simSettingFile = Paths.get(execPath, SETTINGS, BH_SIM_SETTINGS_JSON);
-      final Path simLanguageFile = Paths.get(execPath, LANGUAGE, language, SIM_LANGUAGE_FILE);
-      final Path nodeLanguageFile = Paths.get(execPath, LANGUAGE, language, NODE_LANGUAGE_FILE);
-
-      BhSimulator simulator = createSimulator(simLanguageFile, simSettingFile);
+      BhSimulator simulator = createSimulator(simLanguageFile, manifest.settings.simulator);
       simFuture = simulator.startAsync(settings.simulator.initTimeout.get());
       final SimulatorCmdProcessor simCmdProcessor = simulator.getCmdProcessor();
 
@@ -223,11 +175,17 @@ public class AppMain extends Application {
           wssCtrl::addNodeSelectionView,
           wssCtrl::removeNodeSelectionView,
           settings.ui.currentNodeSelectionViewZoomLevel);
-      final var scriptRepository = new BhScriptRepositoryImpl(scriptDirs);
-      final var viewStyleFactory = new JsonBhNodeViewStyleFactory(viewStyleDir);
-      final var nodeSelViewFactory = new FxmlBhNodeSelectionViewFactory(nodeSelectionViewFile);
+      final var scriptRepository = new BhScriptRepositoryImpl(
+          manifest.runtime.launch.scriptDir, nodeManifest.eventHandler.dir);
+      final var viewStyleFactory = new JsonBhNodeViewStyleFactory(nodeManifest.view.styleDir);
+      final var nodeSelViewFactory =
+          new FxmlBhNodeSelectionViewFactory(manifest.view.nodeSelection);
       final var buttonFactory = new PrivateTemplateButtonFactoryImpl(
-          btnFile, viewStyleFactory, nodeSelViewFactory, mediator, nodeSelViewProxy);
+          nodeManifest.view.privateTemplateButton,
+          viewStyleFactory,
+          nodeSelViewFactory,
+          mediator,
+          nodeSelViewProxy);
       final var nodeViewFactory = new BhNodeViewFactoryImpl(viewStyleFactory);
       final var nodeRepository = new XmlBhNodeRepository(scriptRepository);
       final var trashCanCtrl = new TrashCanController();
@@ -241,38 +199,44 @@ public class AppMain extends Application {
           nodeViewSuperVisor,
           settings);
       final var nodeFactory = new BhNodeFactoryImpl(nodeRepository, mvcBuilder);
-      final var nodeTextDb = new JsonTextDatabase(nodeLanguageFile);
-      final var commonDataSupplier =
-          new CommonDataSupplier(scriptRepository, nodeFactory, nodeTextDb);
+      final var nodeTextDb = new JsonTextDatabase(nodeLangFile);
+      final var commonDataSupplier = new CommonDataSupplier(
+              nodeManifest.eventHandler.bhUtility, scriptRepository, nodeFactory, nodeTextDb);
       final var modelGenerator = new ModelGenerator(
           nodeFactory,
           new DerivativeReplacerWithCache(derivativeCache),
           new ScriptNodeEventInvokerImpl(
               scriptRepository, commonDataSupplier, nodeFactory, nodeTextDb),
           new ScriptConnectorEventInvokerImpl(scriptRepository, commonDataSupplier));
-      nodeRepository.collect(nodeDir, cnctrDir, modelGenerator, nodeTextDb);
+      nodeRepository.collect(
+          nodeManifest.model.nodeDir, nodeManifest.model.connectorDir, modelGenerator, nodeTextDb);
       final var categoryTree =
-          new JsonBhNodeCategoryTree(nodeSelectionFile, nodeFactory, nodeTextDb);
+          new JsonBhNodeCategoryTree(nodeManifest.model.templateNodeList, nodeFactory, nodeTextDb);
       final var nodeCategoryBuilder = new BhNodeCategoryBuilder(categoryTree.getRoot());
       final var wsFactory = new WorkspaceFactoryImpl(
-          wsViewFile,
-          nodeShifterViewFile,
+          manifest.view.workspace,
+          manifest.view.nodeShifter,
           mediator,
           nodeSelViewProxy,
           msgService,
           nodeViewSuperVisor,
           settings.ui.currentWorkspaceZoomLevel);
       Map<String, CompileConfig> idToCompileConfig =
-          createCompileConfigs(compileConfigFile, settings.language.get());
+          createCompileConfigs(manifest.compilerConfig, settings.language.get());
       final CompileConfig localCompileConfig = idToCompileConfig.get(ID_LOCAL);
       final CompileConfig remoteCompileConfig = idToCompileConfig.get(ID_REMOTE);
 
-      final var localRuntimeCtrl =
-          new RmiLocalBhRuntimeController(simCmdProcessor, msgService, scriptRepository);
+      final var localRuntimeCtrl = RmiLocalBhRuntimeController.create(
+          simCmdProcessor, msgService, scriptRepository, manifest.runtime.launch.localStart);
       final var localBhProgramCtrl =
           new LocalBhProgramLauncherImpl(localCompileConfig, localRuntimeCtrl, msgService);
-      final var remoteRuntimeCtrl =
-          new RmiRemoteBhRuntimeController(msgService, scriptRepository);
+      final var remoteRuntimeCtrl = RmiRemoteBhRuntimeController.create(
+          msgService,
+          scriptRepository,
+          manifest.runtime.launch.remoteStart,
+          manifest.runtime.launch.remoteEnd,
+          manifest.runtime.launch.remoteGetPort,
+          manifest.runtime.launch.remoteGetDestPath);
       final var remoteBhProgramCtrl =
           new RemoteBhProgramLauncherImpl(remoteCompileConfig, remoteRuntimeCtrl, msgService);
 
@@ -286,8 +250,8 @@ public class AppMain extends Application {
           breakpointCache,
           settings.runtime.currentBhRuntimeType);
       final var debugViewFactory = new DebugViewFactoryImpl(
-          callStackViewFile,
-          varInspectionViewFile,
+          manifest.view.callStack,
+          manifest.view.variableInspection,
           sharedSearchBoxCtrl,
           debugger,
           wss,
@@ -322,8 +286,8 @@ public class AppMain extends Application {
         return;
       }
       final var sceneBuilder = new SceneBuilder(
-          guiDefFile,
-          debugDefFile,
+          manifest,
+          nodeManifest,
           stage,
           wss,
           nodeCategoryBuilder.getCategoryRoot(),
@@ -362,7 +326,8 @@ public class AppMain extends Application {
           msgService,
           windowStateManager,
           simulator,
-          () -> exportSettings(settingFilePath, settings, simSettingFile, simulator),
+          () -> exportSettings(
+              manifest.settings.app, settings, manifest.settings.simulator, simulator),
           remoteRuntimeCtrl::isProgramRunning,
           wss::isDirty,
           () -> sceneBuilder.menuBarCtrl.save(wss));
@@ -497,10 +462,9 @@ public class AppMain extends Application {
 
   /** オブジェクトをファイルに保存する. */
   private static void exportToJson(Object src, Path path) {
-    Path filePath = Paths.get(execPath, SETTINGS, BH_SETTINGS_JSON);
     var gson = new GsonBuilder().setPrettyPrinting().create();
     try (var jw = gson.newJsonWriter(new FileWriter(path.toAbsolutePath().toString()))) {
-      Files.createDirectories(filePath.toAbsolutePath().getParent());
+      Files.createDirectories(path.toAbsolutePath().getParent());
       gson.toJson(src, src.getClass(), jw);
     } catch (IOException e) { /* Do nothing.*/ }
   }

@@ -2,7 +2,7 @@
 
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<?import net.seapanda.bunnyhop.configuration.*?>
+<?import net.seapanda.bunnyhop.configulator.*?>
 <?import javafx.collections.FXCollections?>
 
 <VBox

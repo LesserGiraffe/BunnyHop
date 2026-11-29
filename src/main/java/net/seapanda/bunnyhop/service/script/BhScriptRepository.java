@@ -52,7 +52,7 @@ public interface BhScriptRepository {
    * @param scriptNames スクリプトが存在するかどうか調べるスクリプト名
    * @return 引数で指定したスクリプト名に対応するスクリプトが全て見つかった場合 true
    */
-  boolean allExistWithHandler(Consumer<String> onScriptNotFound, String... scriptNames);
+  boolean allExist(Consumer<String> onScriptNotFound, String... scriptNames);
 
   /**
    * 引数で指定したスクリプト名に対応するスクリプトが存在するかどうかチェックする.

@@ -14,17 +14,8 @@
  * limitations under the License.
  */
 
-package net.seapanda.bunnyhop.configuration;
+package net.seapanda.bunnyhop.configulator;
 
-import static net.seapanda.bunnyhop.common.configuration.BhConstants.Path.Dir.APP_GUI;
-import static net.seapanda.bunnyhop.common.configuration.BhConstants.Path.Dir.CSS;
-import static net.seapanda.bunnyhop.common.configuration.BhConstants.Path.Dir.FXML;
-import static net.seapanda.bunnyhop.common.configuration.BhConstants.Path.Dir.SETTINGS;
-import static net.seapanda.bunnyhop.common.configuration.BhConstants.Path.Dir.VIEW;
-import static net.seapanda.bunnyhop.common.configuration.BhConstants.Path.File.BH_CONFIGURATOR_CSS;
-import static net.seapanda.bunnyhop.common.configuration.BhConstants.Path.File.BH_CONFIGURATOR_FXML;
-import static net.seapanda.bunnyhop.common.configuration.BhConstants.Path.File.BH_SETTINGS_JSON;
-import static net.seapanda.bunnyhop.common.configuration.BhConstants.Path.File.BH_SIM_SETTINGS_JSON;
 import static net.seapanda.bunnyhop.utility.Utility.execPath;
 
 import com.google.gson.Gson;
@@ -34,7 +25,6 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import javafx.application.Application;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -46,7 +36,7 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import net.seapanda.bunnyhop.common.configuration.BhSettings;
-import net.seapanda.bunnyhop.service.FileCollector;
+import net.seapanda.bunnyhop.launch.AppManifest;
 import net.seapanda.bunnyhop.service.message.BhMessageService;
 import net.seapanda.bunnyhop.simulator.api.BhSimulatorSettings;
 
@@ -62,8 +52,6 @@ public class BhConfigurator extends Application {
   @FXML
   private Button resetWindowStatesButton;
 
-  private final Path bhConfigFilePath = Paths.get(execPath, SETTINGS, BH_SETTINGS_JSON);
-  private final Path bhSimConfigFilePath = Paths.get(execPath, SETTINGS, BH_SIM_SETTINGS_JSON);
   private BhSettings bhSettings;
   private BhSimulatorSettings bhSimSettings;
 
@@ -73,15 +61,15 @@ public class BhConfigurator extends Application {
 
   @Override
   public void start(Stage stage) {
-    bhSettings = importSettings(new BhSettings(), bhConfigFilePath);
-    bhSimSettings = importSettings(new BhSimulatorSettings(), bhSimConfigFilePath);
-
     var messageService = new BhMessageService();
     try {
-      loadView(stage, getViewFile());
+      AppManifest manifest = AppManifest.create(Path.of(execPath, "Manifest.json"));
+      bhSettings = importSettings(new BhSettings(), manifest.settings.app);
+      bhSimSettings = importSettings(new BhSimulatorSettings(), manifest.settings.simulator);
+      loadView(stage, manifest.view.configurator, manifest.view.configuratorCss);
       stage.setOnCloseRequest(event -> {
-        exportSettings(bhSettings, bhConfigFilePath);
-        exportSettings(bhSimSettings, bhSimConfigFilePath);
+        exportSettings(bhSettings, manifest.settings.app);
+        exportSettings(bhSimSettings, manifest.settings.simulator);
       });
       stage.show();
     } catch (Exception e) {
@@ -97,29 +85,21 @@ public class BhConfigurator extends Application {
     }
   }
 
-  private void loadView(Stage stage, Path viewFile) throws IOException {
+  private void loadView(Stage stage, Path viewFile, Path cssFile) throws IOException {
     FXMLLoader loader = new FXMLLoader(viewFile.toUri().toURL());
     loader.setController(this);
     VBox root = loader.load();
     var scene = new Scene(root);
     stage.setScene(scene);
     stage.setTitle("BhConfigurator");
-    applyStyle(scene);
-  }
-
-  private Path getViewFile() throws Exception {
-    Path fxmlDir =
-        Paths.get(execPath, VIEW, FXML);
-    var fxmlCollector = new FileCollector(fxmlDir, "fxml");
-    return fxmlCollector.getFilePath(BH_CONFIGURATOR_FXML);
+    applyStyle(scene, cssFile);
   }
 
   /** アプリケーションの設定をファイルに保存する. */
   private static void exportSettings(Object src, Path path) {
-    Path filePath = Paths.get(execPath, SETTINGS, BH_SETTINGS_JSON);
     var gson = new GsonBuilder().setPrettyPrinting().create();
     try (var jw = gson.newJsonWriter(new FileWriter(path.toAbsolutePath().toString()))) {
-      Files.createDirectories(filePath.toAbsolutePath().getParent());
+      Files.createDirectories(path.toAbsolutePath().getParent());
       gson.toJson(src, src.getClass(), jw);
     } catch (IOException e) { /* Do nothing.*/ }
   }
@@ -134,8 +114,7 @@ public class BhConfigurator extends Application {
   }
 
   /** {@code scene} に css を適用する. */
-  private void applyStyle(Scene scene) {
-    Path cssFile = Paths.get(execPath, VIEW, CSS, APP_GUI, BH_CONFIGURATOR_CSS);
+  private void applyStyle(Scene scene, Path cssFile) {
     scene.getStylesheets().addAll(cssFile.toUri().toString());
   }
 

@@ -499,7 +499,7 @@ public class DefaultBhNodeController implements BhNodeController {
     } else if (event.getEventType() == MouseEvent.MOUSE_RELEASED) {
       eventType = UiEventType.MOUSE_RELEASED;
     } else {
-      throw new AssertionError("Invalid Mouse Event");
+      throw new AssertionError("Invalid Mouse EventHandler");
     }
     return new UiEvent(
         eventType,

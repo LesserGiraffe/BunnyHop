@@ -37,20 +37,32 @@ import org.mozilla.javascript.Undefined;
  */
 public class CommonDataSupplier {
 
+  /** 共通データを作るスクリプトのファイル名. */
+  private final String scriptName;
   private final BhScriptRepository repository;
   private final BhNodeFactory factory;
   private final TextDatabase textDb;
   /** 外部スクリプトが共通で使う Javascript オブジェクト. */
   private volatile Object commonObj = null;
 
-  /** コンストラクタ. */
+  /**
+   * コンストラクタ.
+   *
+   * @param scriptName 共通データを作るスクリプトのファイル名
+   * @param repository {@code scriptName} のスクリプトを取得するためのリポジトリ
+   * @param factory 外部スクリプトに渡す {@link BhNodeFactory}
+   * @param textDb 外部スクリプトに渡す {@link TextDatabase}
+   */
   public CommonDataSupplier(
+      String scriptName,
       BhScriptRepository repository,
       BhNodeFactory factory,
       TextDatabase textDb) {
+    Objects.requireNonNull(scriptName);
     Objects.requireNonNull(repository);
     Objects.requireNonNull(factory);
     Objects.requireNonNull(textDb);
+    this.scriptName = scriptName;
     this.repository = repository;
     this.factory = factory;
     this.textDb = textDb;
@@ -73,15 +85,15 @@ public class CommonDataSupplier {
 
   /** 各スクリプトが共通で使う JavaScript オブジェクトを生成する. */
   private Object createCommonJsObj() {
-    if (!repository.allExist(BhConstants.Path.File.BH_UTILITY_JS)) {
+    if (!repository.allExist(scriptName)) {
       return new NativeObject();
     }
     try (Context cx = Context.enter()) {
-      Object jsObj = repository.getScript(BhConstants.Path.File.BH_UTILITY_JS)
+      Object jsObj = repository.getScript(scriptName)
             .exec(cx, createScriptScope(cx), Undefined.SCRIPTABLE_UNDEFINED);
       return (jsObj instanceof NativeObject) ? jsObj : new NativeObject();
     } catch (Exception e) {
-      LogManager.logger().error(e, "Failed to execute %s", BhConstants.Path.File.BH_UTILITY_JS);
+      LogManager.logger().error(e, "Failed to execute %s", scriptName);
     }
     return new NativeObject();
   }

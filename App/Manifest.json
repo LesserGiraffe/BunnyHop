@@ -1,0 +1,46 @@
+{
+  "licenseDir": "./License",
+  "nodeManifest": "./BhDefine/NodeManifest.json",
+  "compilerConfig": "./BhDefine/Compiler/Compile.json",
+  "simulatorRootDir": "./SimAssets",
+
+  "view": {
+    "appIcon": "./BhView/BunnyHop16.png",
+    "cssDir": "./BhView/css/AppGUI",
+    "foundation": "./BhView/fxml/Foundation.fxml",
+    "workspace": "./BhView/fxml/Workspace.fxml",
+    "nodeShifter": "./BhView/fxml/NodeShifter.fxml",
+    "nodeSelection" : "./BhView/fxml/NodeSelectionView.fxml",
+    "callStack": "./BhView/fxml/CallStackView.fxml",
+    "variableInspection": "./BhView/fxml/VariableInspectionView.fxml",
+    "debugWindow": "./BhView/fxml/DebugWindow.fxml",
+    "configurator": "./BhView/fxml/BhConfigurator.fxml",
+    "configuratorCss": "./BhView/css/BhConfigurator.css"
+  },
+
+  "runtime": {
+    "launch": {
+      "scriptDir": "./BhRuntime/Launch",
+      "remoteStart": "./BhRuntime/Launch/GenerateRemoteStartCmd.js",
+      "remoteEnd": "./BhRuntime/Launch/GenerateRemoteEndCmd.js",
+      "remoteGetPort": "./BhRuntime/Launch/GenerateGetPortCmd.js",
+      "remoteGetDestPath": "./BhRuntime/Launch/GenerateRemoteDestPath.js",
+      "localStart": "./BhRuntime/Launch/GenerateLocalStartCmd.js"
+    }
+  },
+
+  "settings": {
+    "app": "./Settings/BhSettings.json",
+    "simulator": "./Settings/BhSimSettings.json"
+  },
+
+  "locales": {
+    "dir": "./Language",
+    "fileName": "BunnyHop.json"
+  },
+
+  "log": {
+    "dir": "./Log/BunnyHop",
+    "filePrefix": "msg"
+  }
+}

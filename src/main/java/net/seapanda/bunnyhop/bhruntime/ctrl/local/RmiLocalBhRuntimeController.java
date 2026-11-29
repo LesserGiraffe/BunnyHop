@@ -18,7 +18,6 @@ package net.seapanda.bunnyhop.bhruntime.ctrl.local;
 
 import static net.seapanda.bunnyhop.common.configuration.BhConstants.JsIdName.EXEC_PATH;
 import static net.seapanda.bunnyhop.common.configuration.BhConstants.JsIdName.JAVA_PATH;
-import static net.seapanda.bunnyhop.common.configuration.BhConstants.Path.File.GEN_LOCAL_START_CMD_JS;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -68,21 +67,30 @@ public class RmiLocalBhRuntimeController implements LocalBhRuntimeController {
   private final Script localStartScript;
   private final ReentrantLock lock = new ReentrantLock();
 
-  /** コンストラクタ. */
-  public RmiLocalBhRuntimeController(
+  /** {@link RmiLocalBhRuntimeController} オブジェクトを作成する. */
+  public static RmiLocalBhRuntimeController create(
       SimulatorCmdProcessor simCmdProcessor,
       MessageService msgService,
-      BhScriptRepository repository)
+      BhScriptRepository repository,
+      Path localStartScriptPath)
       throws IllegalStateException {
-    this.simCmdProcessor = simCmdProcessor;
-    this.msgService = msgService;
-    boolean success = repository.allExist(GEN_LOCAL_START_CMD_JS);
-    if (!success) {
-      String msg = "Cannot find a local runtime start script";
+    Script localStartScript = repository.getScript(localStartScriptPath.getFileName().toString());
+    if (localStartScript == null) {
+      String msg = "Cannot find %s".formatted(localStartScriptPath.getFileName());
       LogManager.logger().error(msg);
       throw new IllegalStateException(msg);
     }
-    localStartScript = repository.getScript(GEN_LOCAL_START_CMD_JS);
+    return new RmiLocalBhRuntimeController(simCmdProcessor, msgService, localStartScript);
+  }
+
+  /** コンストラクタ. */
+  private RmiLocalBhRuntimeController(
+      SimulatorCmdProcessor simCmdProcessor,
+      MessageService msgService,
+      Script localStartScript) {
+    this.simCmdProcessor = simCmdProcessor;
+    this.msgService = msgService;
+    this.localStartScript = localStartScript;
   }
 
   @Override
@@ -291,8 +299,8 @@ public class RmiLocalBhRuntimeController implements LocalBhRuntimeController {
       String[] cmd = result.stream().map(Object::toString).toList().toArray(new String[0]);
       return Optional.of(cmd);
     } catch (Exception e) {
-      LogManager.logger().error(
-          e, "Failed to generate BhProgram start command  (%s).", GEN_LOCAL_START_CMD_JS);
+      String fileName = localStartScript.getDescriptor().getSourceName();
+      LogManager.logger().error(e, "Failed to generate BhProgram start command  (%s).", fileName);
     }
     return Optional.empty();
   }

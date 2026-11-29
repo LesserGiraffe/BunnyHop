@@ -21,7 +21,7 @@ import static net.seapanda.bunnyhop.common.configuration.BhConstants.APP_NAME;
 import java.awt.Desktop;
 import java.io.File;
 import java.io.IOException;
-import java.nio.file.Paths;
+import java.nio.file.Path;
 import java.util.Optional;
 import javafx.beans.property.StringProperty;
 import javafx.fxml.FXML;
@@ -75,6 +75,7 @@ public class MenuBarController {
   private final ProjectImporter importer;
   private final ProjectExporter exporter;
   private final MessageService msgService;
+  private final Path licenseDir;
   private final BhSettings settings;
   /** 現在保存対象になっているファイル. */
   private File currentSaveFile;
@@ -87,6 +88,7 @@ public class MenuBarController {
       ProjectImporter importer,
       ProjectExporter exporter,
       MessageService msgService,
+      Path licenseDir,
       BhSettings settings) {
     this.wss = wss;
     this.txnManager = txnManager;
@@ -94,6 +96,7 @@ public class MenuBarController {
     this.importer = importer;
     this.exporter = exporter;
     this.msgService = msgService;
+    this.licenseDir = licenseDir;
     this.settings = settings;
   }
 
@@ -330,8 +333,7 @@ public class MenuBarController {
 
   private void openLicenseFolder() {
     try {
-      File licenseDir = Paths.get(Utility.execPath, BhConstants.Path.Dir.LICENSE).toFile();
-      Desktop.getDesktop().open(licenseDir);
+      Desktop.getDesktop().open(licenseDir.toFile());
     } catch (IOException e) {
       /* Do nothing. */
     }

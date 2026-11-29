@@ -21,9 +21,8 @@ import static java.nio.file.FileVisitOption.FOLLOW_LINKS;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
 import java.util.stream.Stream;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Rectangle2D;
@@ -76,7 +75,6 @@ import net.seapanda.bunnyhop.ui.control.SearchBoxController;
 import net.seapanda.bunnyhop.ui.control.SharedSearchBoxController;
 import net.seapanda.bunnyhop.ui.service.window.WindowStateManager;
 import net.seapanda.bunnyhop.ui.view.ViewConstructionException;
-import net.seapanda.bunnyhop.utility.Utility;
 import net.seapanda.bunnyhop.utility.math.Vec2D;
 import net.seapanda.bunnyhop.workspace.control.TrashCanController;
 import net.seapanda.bunnyhop.workspace.control.WorkspaceSelectorController;
@@ -93,13 +91,15 @@ import net.seapanda.bunnyhop.workspace.view.WorkspaceSetViewCallBackRegistry;
  *
  * @author K.Koike
  */
-public class SceneBuilder {
+class SceneBuilder {
 
-  public final Scene scene;
+  final Scene scene;
   private final Scene debugScene;
   private final WorkspaceSetController wssCtrl;
   private final DebugWindowController debugWindowCtrl;
 
+  private final AppManifest manifest;
+  private final NodeManifest nodeManifest;
   private final Stage stage;
   private final WorkspaceSet wss;
   private final TreeItem<BhNodeCategory> nodeCategoryRoot;
@@ -127,19 +127,14 @@ public class SceneBuilder {
   private final VisualEffectManager effectManager;
   private final WorkspaceSetViewCallBackRegistry wssViewCbRegistry;
   private final BhSettings settings;
-  public final MenuBarController menuBarCtrl;
-  public final MessageViewController msgViewCtrl;
+  final MenuBarController menuBarCtrl;
+  final MessageViewController msgViewCtrl;
 
 
-  /**
-   * コンストラクタ.
-   *
-   * @param mainWindowFxml アプリケーションの GUI のルート要素が定義された FXML のパス.
-   * @param debugWindowFxml デバッグウィンドウのルート要素が定義された FXML のパス.
-   */
-  public SceneBuilder(
-      Path mainWindowFxml,
-      Path debugWindowFxml,
+  /** コンストラクタ. */
+  SceneBuilder(
+      AppManifest manifest,
+      NodeManifest nodeManifest,
       Stage stage,
       WorkspaceSet wss,
       TreeItem<BhNodeCategory> nodeCategoryRoot,
@@ -171,6 +166,8 @@ public class SceneBuilder {
       WorkspaceSetViewCallBackRegistry wssViewCbRegistry,
       BhSettings settings)
       throws AppInitializationException {
+    this.manifest = manifest;
+    this.nodeManifest = nodeManifest;
     this.stage = stage;
     this.wss = wss;
     this.nodeCategoryRoot = nodeCategoryRoot;
@@ -200,27 +197,30 @@ public class SceneBuilder {
     this.settings = settings;
     this.wssCtrl = wssCtrl;
     this.debugWindowCtrl = new DebugWindowController(debugger);
+    Path licenseDir = manifest.licenseDir;
     this.menuBarCtrl = new MenuBarController(
-        wss, txnManager, undoRedoAgent, importer, exporter, msgService, settings);
+        wss, txnManager, undoRedoAgent, importer, exporter, msgService, licenseDir, settings);
     this.msgViewCtrl = new MessageViewController(settings.search.maxResultsInMainMessage);
 
     VBox root;
     try {
-      FXMLLoader loader = new FXMLLoader(mainWindowFxml.toUri().toURL());
+      FXMLLoader loader = new FXMLLoader(manifest.view.foundation.toUri().toURL());
       loader.setControllerFactory(this::createController);
       root = loader.load();
-      scene = genMainScene(root);
+      scene = createMainScene(root);
     } catch (Exception e) {
-      throw new AppInitializationException("Failed to load %s".formatted(mainWindowFxml), e);
+      var msg = "Failed to load %s".formatted(manifest.view.foundation);
+      throw new AppInitializationException(msg, e);
     }
     try {
-      FXMLLoader loader = new FXMLLoader(debugWindowFxml.toUri().toURL());
+      FXMLLoader loader = new FXMLLoader(manifest.view.debugWindow.toUri().toURL());
       loader.setControllerFactory(this::createController);
       root = loader.load();
       debugScene = new Scene(root);
       debugScene.getStylesheets().addAll(scene.getStylesheets());
     } catch (Exception e) {
-      throw new AppInitializationException("Failed to load %s".formatted(debugWindowFxml), e);
+      var msg = "Failed to load %s".formatted(manifest.view.debugWindow);
+      throw new AppInitializationException(msg, e);
     }
   }
 
@@ -310,14 +310,9 @@ public class SceneBuilder {
   }
 
   /** ウィンドウを作成する. */
-  public void createWindows(Stage stage, Stage debugStage, WorkspaceFactory wsFactory)
+  void createWindows(Stage stage, Stage debugStage, WorkspaceFactory wsFactory)
       throws ViewConstructionException {
-    final String iconPath = Paths.get(
-        Utility.execPath,
-        BhConstants.Path.Dir.VIEW,
-        BhConstants.Path.Dir.IMAGES,
-        BhConstants.Path.File.BUNNY_HOP_ICON).toUri().toString();
-    stage.getIcons().add(new Image(iconPath));
+    stage.getIcons().add(new Image(manifest.view.appIcon.toUri().toString()));
     stage.setScene(scene);
     stage.setTitle(BhConstants.APP_NAME);
     debugStage.setScene(debugScene);
@@ -341,7 +336,7 @@ public class SceneBuilder {
     wssCtrl.getWorkspaceSet().addWorkspace(ws, new UserOperation());
   }
 
-  private Scene genMainScene(VBox root) {
+  private Scene createMainScene(VBox root) {
     Rectangle2D primaryScreenBounds = Screen.getPrimary().getVisualBounds();
     double width = primaryScreenBounds.getWidth() * BhConstants.Ui.DEFAULT_APP_WIDTH_RATE;
     double height = primaryScreenBounds.getHeight() * BhConstants.Ui.DEFAULT_APP_HEIGHT_RATE;
@@ -352,16 +347,23 @@ public class SceneBuilder {
 
   /** css ファイルのパスをリストにして返す. */
   private Collection<String> collectCssPaths() {
-    Path dirPath = Paths.get(Utility.execPath, BhConstants.Path.Dir.VIEW, BhConstants.Path.Dir.CSS);
-    try (Stream<Path> paths = Files.walk(dirPath, FOLLOW_LINKS)) {
-      return paths.filter(filePath -> filePath.toString()
-          .toLowerCase()
-          .endsWith(".css"))
+    return Stream.of(manifest.view.cssDir, nodeManifest.view.cssDir)
+        .flatMap(dir -> collectCssPaths(dir).stream())
+        .toList();
+  }
+
+  /** {@code dir} 以下の全ての css ファイルのパスをリストとして返す. */
+  private static List<String> collectCssPaths(Path dir) {
+    try (Stream<Path> paths = Files.walk(dir, FOLLOW_LINKS)) {
+      return paths.filter(
+          filePath -> filePath.toString()
+            .toLowerCase()
+            .endsWith(".css"))
           .map(file -> file.toUri().toString())
           .toList();
     } catch (IOException e) {
-      LogManager.logger().error("Directory not found.  (%s)", dirPath);
-      return new ArrayList<>();
+      LogManager.logger().error("Directory not found.  (%s)", dir);
     }
+    return List.of();
   }
 }

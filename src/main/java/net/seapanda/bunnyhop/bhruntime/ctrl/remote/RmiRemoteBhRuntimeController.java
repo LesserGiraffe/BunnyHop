@@ -16,10 +16,6 @@
 
 package net.seapanda.bunnyhop.bhruntime.ctrl.remote;
 
-import static net.seapanda.bunnyhop.common.configuration.BhConstants.Path.File.GEN_GET_PORT_CMD_JS;
-import static net.seapanda.bunnyhop.common.configuration.BhConstants.Path.File.GEN_REMOTE_DEST_PATH_JS;
-import static net.seapanda.bunnyhop.common.configuration.BhConstants.Path.File.GEN_REMOTE_KILL_CMD_JS;
-import static net.seapanda.bunnyhop.common.configuration.BhConstants.Path.File.GEN_REMOTE_START_CMD_JS;
 import static org.mozilla.javascript.Undefined.SCRIPTABLE_UNDEFINED;
 
 import com.jcraft.jsch.Channel;
@@ -33,6 +29,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -73,27 +70,38 @@ public class RmiRemoteBhRuntimeController implements RemoteBhRuntimeController {
   private final CmdGenScripts scripts;
   private final ReentrantLock lock = new ReentrantLock();
 
-  /** コンストラクタ. */
-  public RmiRemoteBhRuntimeController(
+  /** {@link RmiRemoteBhRuntimeController} オブジェクトを作成する. */
+  public static RmiRemoteBhRuntimeController create(
       MessageService msgService,
-      BhScriptRepository repository) 
+      BhScriptRepository repository,
+      Path startScriptPath,
+      Path endScriptPath,
+      Path getPortScriptPath,
+      Path getDestPathScriptPath)
       throws IllegalStateException {
-    this.msgService = msgService;
-    boolean success = repository.allExist(
-        GEN_REMOTE_START_CMD_JS,
-        GEN_REMOTE_KILL_CMD_JS,
-        GEN_GET_PORT_CMD_JS,
-        GEN_REMOTE_DEST_PATH_JS);
-    if (!success) {
-      String msg = "Cannot find remote cmd scripts";
-      LogManager.logger().error(msg);
-      throw new IllegalStateException(msg);
+    var paths = List.of(
+        startScriptPath, endScriptPath, getPortScriptPath, getDestPathScriptPath);
+    for (Path path : paths) {
+      boolean exists = repository.allExist(path.getFileName().toString());
+      if (!exists) {
+        String msg = "Cannot find %s".formatted(path.getFileName());
+        LogManager.logger().error(msg);
+        throw new IllegalStateException(msg);
+      }
     }
-    scripts = new CmdGenScripts(
-        repository.getScript(GEN_REMOTE_START_CMD_JS),
-        repository.getScript(GEN_REMOTE_KILL_CMD_JS),
-        repository.getScript(GEN_GET_PORT_CMD_JS),
-        repository.getScript(GEN_REMOTE_DEST_PATH_JS));
+    CmdGenScripts scripts = new CmdGenScripts(
+        repository.getScript(startScriptPath.getFileName().toString()),
+        repository.getScript(endScriptPath.getFileName().toString()),
+        repository.getScript(getPortScriptPath.getFileName().toString()),
+        repository.getScript(getDestPathScriptPath.getFileName().toString()));
+
+    return new RmiRemoteBhRuntimeController(msgService, scripts);
+  }
+
+  /** コンストラクタ. */
+  private RmiRemoteBhRuntimeController(MessageService msgService, CmdGenScripts scripts) {
+    this.msgService = msgService;
+    this.scripts = scripts;
   }
 
   @Override
@@ -416,8 +424,8 @@ public class RmiRemoteBhRuntimeController implements RemoteBhRuntimeController {
       var cmd = (String) scripts.start().exec(cx, scope, SCRIPTABLE_UNDEFINED);
       return Optional.ofNullable(cmd);
     } catch (Exception e) {
-      LogManager.logger().error(
-          e, "Failed to generate BhProgram start command  (%s).", GEN_REMOTE_START_CMD_JS);
+      String fileName = scripts.start().getDescriptor().getSourceName();
+      LogManager.logger().error(e, "Failed to generate BhProgram start command  (%s).", fileName);
     }
     return Optional.empty();
   }
@@ -429,11 +437,11 @@ public class RmiRemoteBhRuntimeController implements RemoteBhRuntimeController {
    */
   private Optional<String> genKillCmd() {
     try (Context cx = Context.enter()) {
-      var cmd = (String) scripts.kill().exec(cx, cx.initStandardObjects(), SCRIPTABLE_UNDEFINED);
+      var cmd = (String) scripts.end().exec(cx, cx.initStandardObjects(), SCRIPTABLE_UNDEFINED);
       return Optional.ofNullable(cmd);
     } catch (Exception e) {
-      LogManager.logger().error(
-          e, "Failed to generate BhProgram kill command  (%s).", GEN_REMOTE_KILL_CMD_JS);
+      String fileName = scripts.end().getDescriptor().getSourceName();
+      LogManager.logger().error(e, "Failed to generate BhProgram end command  (%s).", fileName);
     }
     return Optional.empty();
   }
@@ -448,11 +456,13 @@ public class RmiRemoteBhRuntimeController implements RemoteBhRuntimeController {
     try (Context cx = Context.enter()) {
       Scriptable scope = cx.initStandardObjects();
       scope.put(BhConstants.JsIdName.UNAME, scope, Context.javaToJS(userName, scope));
-      var path = (String) scripts.destPath().exec(cx, scope, SCRIPTABLE_UNDEFINED);
+      var path = (String) scripts.getDestPath().exec(cx, scope, SCRIPTABLE_UNDEFINED);
       return Optional.ofNullable(path);
     } catch (Exception e) {
       LogManager.logger().error(
-          "Failed to generate the destination path to which BhProgram should be copied.", e);
+          e,
+          "Failed to generate the destination path to which BhProgram should be copied  (%s).",
+          scripts.getDestPath().getDescriptor().getSourceName());
     }
     return Optional.empty();
   }
@@ -467,8 +477,9 @@ public class RmiRemoteBhRuntimeController implements RemoteBhRuntimeController {
       var cmd = (String) scripts.getPort().exec(cx, cx.initStandardObjects(), SCRIPTABLE_UNDEFINED);
       return Optional.ofNullable(cmd);
     } catch (Exception e) {
+      String fileName = scripts.getPort().getDescriptor().getSourceName();
       LogManager.logger().error(
-          e, "Failed to generate Get BhRuntime Port command  (%s).", GEN_GET_PORT_CMD_JS);
+          e, "Failed to generate Get BhRuntime Port command  (%s).", fileName);
     }
     return Optional.empty();
   }
@@ -593,15 +604,15 @@ public class RmiRemoteBhRuntimeController implements RemoteBhRuntimeController {
    * リモート環境の操作に必要なコマンドを生成するスクリプトを格納するレコード.
    *
    * @param start BhRuntime を起動するコマンドを生成するスクリプト
-   * @param kill BhRuntime を終了するコマンドを生成するスクリプト
+   * @param end BhRuntime を終了するコマンドを生成するスクリプト
    * @param getPort BhRuntime の TCP ポートを取得するコマンドを生成するスクリプト
-   * @param destPath BhProgram のコピー先パスを生成するスクリプト
+   * @param getDestPath BhProgram のコピー先パスを生成するスクリプト
    */
   private record CmdGenScripts(
       Script start,
-      Script kill,
+      Script end,
       Script getPort,
-      Script destPath) {}
+      Script getDestPath) {}
 
   /**
    * 現在の接続先に関する情報を格納するレコード.
