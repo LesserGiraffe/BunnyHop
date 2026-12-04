@@ -33,17 +33,17 @@
     "textChangeUndoEnabled": true
   },
   "mainWindow": {
-    "width": 1360,
-    "height": 762,
-    "posX": 280,
-    "posY": 90,
+    "width": -2147483648,
+    "height": -2147483648,
+    "posX": -2147483648,
+    "posY": -2147483648,
     "maximized": false
   },
   "debugWindow": {
-    "width": 150,
-    "height": 187,
-    "posX": 885,
-    "posY": 282,
+    "width": -2147483648,
+    "height": -2147483648,
+    "posX": -2147483648,
+    "posY": -2147483648,
     "maximized": false
   }
 }

@@ -5,10 +5,10 @@
     "x2SkinDpiThreshold": 122.0
   },
   "window": {
-    "width": 1000,
-    "height": 750,
-    "posX": 460,
-    "posY": 141,
+    "width": -2147483648,
+    "height": -2147483648,
+    "posX": -2147483648,
+    "posY": -2147483648,
     "maximized": false
   },
   "closeOnRequested": false,

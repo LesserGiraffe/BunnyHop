@@ -39,6 +39,7 @@ import net.seapanda.bunnyhop.common.configuration.BhSettings;
 import net.seapanda.bunnyhop.launch.AppManifest;
 import net.seapanda.bunnyhop.service.message.BhMessageService;
 import net.seapanda.bunnyhop.simulator.api.BhSimulatorSettings;
+import net.seapanda.bunnyhop.utility.serialization.ReferenceTypeAdapterFactory;
 
 /**
  * BunnyHop の設定を行うための GUI アプリケーションのエントリポイントとなるクラス.
@@ -97,7 +98,10 @@ public class BhConfigurator extends Application {
 
   /** アプリケーションの設定をファイルに保存する. */
   private static void exportSettings(Object src, Path path) {
-    var gson = new GsonBuilder().setPrettyPrinting().create();
+    Gson gson = new GsonBuilder()
+        .setPrettyPrinting()
+        .registerTypeAdapterFactory(new ReferenceTypeAdapterFactory())
+        .create();
     try {
       Files.createDirectories(path.toAbsolutePath().getParent());
       try (var jw = gson.newJsonWriter(new FileWriter(path.toAbsolutePath().toString()))) {
@@ -108,7 +112,9 @@ public class BhConfigurator extends Application {
 
   /** アプリケーションの設定をファイルから読み込む. */
   private static <T> T importSettings(T defaultVal, Path path) {
-    var gson = new Gson();
+    Gson gson = new GsonBuilder()
+        .registerTypeAdapterFactory(new ReferenceTypeAdapterFactory())
+        .create();
     try (var jr = gson.newJsonReader(new FileReader(path.toAbsolutePath().toString()))) {
       return gson.fromJson(jr, defaultVal.getClass());
     } catch (IOException e) { /* Do nothing.*/ }
