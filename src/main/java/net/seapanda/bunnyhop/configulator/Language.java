@@ -22,8 +22,8 @@ package net.seapanda.bunnyhop.configulator;
  * @author K.Koike
  */
 public enum Language {
-  JAPANESE("日本語", "Japanese"),
-  JAPANESE_EASY("にほんご", "Japanese-easy");
+  JA("日本語", "ja"),
+  JA_HIRA("にほんご", "ja-Hira");
 
   private final String name;
   private final String val;
@@ -48,11 +48,11 @@ public enum Language {
    * @return 対応する Language、見つからない場合は null
    */
   public static Language fromValue(String val) {
-    if (JAPANESE.val.equals(val)) {
-      return JAPANESE;
+    if (JA.val.equals(val)) {
+      return JA;
     }
-    if (JAPANESE_EASY.val.equals(val)) {
-      return JAPANESE_EASY;
+    if (JA_HIRA.val.equals(val)) {
+      return JA_HIRA;
     }
     return null;
   }

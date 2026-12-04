@@ -21,6 +21,7 @@ import com.google.gson.GsonBuilder;
 import java.io.FileReader;
 import java.io.IOException;
 import java.nio.file.Path;
+import net.seapanda.bunnyhop.utility.serialization.PathTypeAdapter;
 
 /**
  * マニフェストファイルに記述された, アプリケーションが使用する各種ファイルおよびディレクトリの絶対パスを格納するクラス.
@@ -32,30 +33,27 @@ public class AppManifest {
   private static final Path initPath = Path.of("");
 
   /** ライセンスファイルを格納したディレクトリのパス. */
-  public final Path licenseDir;
+  final Path licenseDir;
   /** ノードの定義に関するファイルおよびディレクトリのパスを記したファイルのパス. */
-  public final Path nodeManifest;
+  final Path nodeManifest;
   /** コンパイラの設定ファイルのパス. */
-  public final Path compilerConfig;
-  /** シミュレータに関するファイルが格納されたディレクトリのパス. */
-  public final Path simulatorRootDir;
+  final Path compilerConfig;
   /** ビューに関するファイルおよびディレクトリのパスをまとめたオブジェクト. */
   public final View view;
   /** ランタイムに関するファイルのパスをまとめたオブジェクト. */
-  public final Runtime runtime;
+  final Runtime runtime;
   /** ユーザ向けの設定に関するファイルのパスをまとめたオブジェクト. */
   public final Settings settings;
   /** ローカライズに関するファイルおよびディレクトリのパスをまとめたオブジェクト. */
-  public final Locales locales;
+  final Locales locales;
   /** ログに関するファイルおよびディレクトリのパスをまとめたオブジェクト. */
-  public final Log log;
+  final Log log;
 
   /** コンストラクタ (デシリアライズ用). */
   private AppManifest() {
     licenseDir = initPath;
     nodeManifest = initPath;
     compilerConfig = initPath;
-    simulatorRootDir = initPath;
     view = new View();
     runtime = new Runtime();
     settings = new Settings();
@@ -66,23 +64,23 @@ public class AppManifest {
   /** ビューに関するファイルおよびディレクトリのパスをまとめたクラス. */
   public static class View {
     /** アプリケーションのアイコンファイルのパス. */
-    public final Path appIcon;
+    final Path appIcon;
     /** アプリケーションの CSS ファイルを格納したディレクトリのパス. */
-    public final Path cssDir;
+    final Path cssDir;
     /** アプリケーションの基底 UI 要素を定義した FXML ファイルのパス. */
-    public final Path foundation;
+    final Path foundation;
     /** ワークスペースビューを定義した FXML ファイルのパス. */
-    public final Path workspace;
+    final Path workspace;
     /** ノードシフタを定義した FXML ファイルのパス. */
-    public final Path nodeShifter;
+    final Path nodeShifter;
     /** ノード選択ビューを定義した FXML ファイルのパス. */
-    public final Path nodeSelection;
+    final Path nodeSelection;
     /** コールスタックビューを定義した FXML ファイルのパス. */
-    public final Path callStack;
+    final Path callStack;
     /** 変数検査ビューを定義した FXML ファイルのパス. */
-    public final Path variableInspection;
+    final Path variableInspection;
     /**  デバッグビューを定義した FXML ファイルのパス. */
-    public final Path debugWindow;
+    final Path debugWindow;
     /** コンフィギュレータのビューを定義した FXML ファイルのパス. */
     public final Path configurator;
     /** コンフィギュレータの外観を決める CSS ファイルのパス. */
@@ -105,10 +103,10 @@ public class AppManifest {
   }
 
   /** ランタイムに関するファイルのパスをまとめたクラス. */
-  public static class Runtime {
+  static class Runtime {
 
     /** ランタイムの起動・終了スクリプトに関するパスをまとめたオブジェクト. */
-    public final Launch launch;
+    final Launch launch;
 
     /** コンストラクタ (デシリアライズ用). */
     private Runtime() {
@@ -116,19 +114,19 @@ public class AppManifest {
     }
 
     /** ランタイムの起動・終了スクリプトに関するパスをまとめたクラス. */
-    public static class Launch {
+    static class Launch {
       /** ランタイムの起動と終了時に実行するスクリプトを格納したディレクトリのパス. */
-      public final Path scriptDir;
+      final Path scriptDir;
       /** リモートでランタイムを起動するコマンドを作成するスクリプトのパス. */
-      public final Path remoteStart;
+      final Path remoteStart;
       /** リモートでランタイムを終了するコマンドを作成するスクリプトのパス. */
-      public final Path remoteEnd;
+      final Path remoteEnd;
       /** リモートのランタイムの TCP ポートを取得するコマンドを作成するスクリプトのパス. */
-      public final Path remoteGetPort;
+      final Path remoteGetPort;
       /** リモートの BhProgram のコピー先を作成するスクリプトのパス. */
-      public final Path remoteGetDestPath;
+      final Path remoteGetDestPath;
       /** ローカルでランタイムを起動するコマンドを作成するスクリプトのパス. */
-      public final Path localStart;
+      final Path localStart;
 
       /** コンストラクタ (デシリアライズ用). */
       private Launch() {
@@ -157,11 +155,11 @@ public class AppManifest {
   }
 
   /** ローカライズに関するファイルおよびディレクトリのパスをまとめたクラス. */
-  public static class Locales {
+  static class Locales {
     /** 言語ファイル格納するディレクトリのパス. */
-    public final Path dir;
+    final Path dir;
     /** 言語ファイルの名前. */
-    public final String fileName;
+    final String fileName;
 
     /** コンストラクタ (デシリアライズ用). */
     private Locales() {
@@ -171,11 +169,11 @@ public class AppManifest {
   }
 
   /** ログに関するファイルおよびディレクトリのパスをまとめたクラス. */
-  public static class Log {
+  static class Log {
     /** ログファイルを格納するディレクトリのパス. */
-    public final Path dir;
+    final Path dir;
     /** ログファイルの頭につく文字列. */
-    public final String filePrefix;
+    final String filePrefix;
 
     /** コンストラクタ (デシリアライズ用). */
     private Log() {
@@ -185,7 +183,7 @@ public class AppManifest {
   }
 
   /**
-   * {@code manifestFilePath} が指すマニフェストファイルを読み込み, {@link AppManifest} を作成する.
+   * {@code filePath} が指すマニフェストファイルを読み込み, {@link AppManifest} を作成する.
    *
    * <p>マニフェストファイルに記述された各パスは, {@code filePath} の親ディレクトリを先頭に付けた
    * 絶対パスに変換して格納する.

@@ -30,7 +30,6 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -55,7 +54,7 @@ import net.seapanda.bunnyhop.common.configuration.BhSettings;
 import net.seapanda.bunnyhop.common.configuration.BhSettings.Runtime;
 import net.seapanda.bunnyhop.common.text.TextDefs;
 import net.seapanda.bunnyhop.common.text.TextFetcher;
-import net.seapanda.bunnyhop.compile.CompileConfig;
+import net.seapanda.bunnyhop.compile.CompilerConfig;
 import net.seapanda.bunnyhop.compile.SourceNodeCollector;
 import net.seapanda.bunnyhop.debugger.model.BhDebugger;
 import net.seapanda.bunnyhop.debugger.model.DebugMessageProcessorImpl;
@@ -106,6 +105,7 @@ import net.seapanda.bunnyhop.ui.model.ExclusiveSelection;
 import net.seapanda.bunnyhop.ui.service.window.WindowStateManager;
 import net.seapanda.bunnyhop.ui.service.window.WindowStateManagerImpl;
 import net.seapanda.bunnyhop.utility.log.FileLogger;
+import net.seapanda.bunnyhop.utility.serialization.ReferenceTypeAdapterFactory;
 import net.seapanda.bunnyhop.utility.textdb.JsonTextDatabase;
 import net.seapanda.bunnyhop.workspace.control.TrashCanController;
 import net.seapanda.bunnyhop.workspace.control.WorkspaceSetController;
@@ -141,19 +141,18 @@ public class AppMain extends Application {
         manifest.log.dir, manifest.log.filePrefix, LOG_FILE_SIZE_LIMIT, MAX_LOG_FILE_NUM);
     try {
       BhSettings settings = importFromJson(new BhSettings(), manifest.settings.app);
-      String language = settings.language.get();
+      String language = settings.locale.get();
       final Path appLangFile =
           manifest.locales.dir.resolve(language).resolve(manifest.locales.fileName);
       final Path nodeLangFile =
           nodeManifest.locales.dir.resolve(language).resolve(nodeManifest.locales.fileName);
-      final Path simLanguageFile = Paths.get(execPath, "language", language, "BhSimulator.json");
 
       final var textDb = new JsonTextDatabase(appLangFile);
       TextDefs.setTextDatabase(textDb);
       TextFetcher.setTextDatabase(textDb);
       LogManager.initialize(logger);
 
-      BhSimulator simulator = createSimulator(simLanguageFile, manifest.settings.simulator);
+      BhSimulator simulator = createSimulator(manifest.settings.simulator);
       simFuture = simulator.startAsync(settings.simulator.initTimeout.get());
       final SimulatorCmdProcessor simCmdProcessor = simulator.getCmdProcessor();
 
@@ -177,7 +176,9 @@ public class AppMain extends Application {
           settings.ui.currentNodeSelectionViewZoomLevel);
       final var scriptRepository = new BhScriptRepositoryImpl(
           manifest.runtime.launch.scriptDir, nodeManifest.eventHandler.dir);
-      final var viewStyleFactory = new JsonBhNodeViewStyleFactory(nodeManifest.view.styleDir);
+      final var viewStyleFactory =
+          new JsonBhNodeViewStyleFactory(nodeManifest.view.styleDir.resolve(language));
+
       final var nodeSelViewFactory =
           new FxmlBhNodeSelectionViewFactory(manifest.view.nodeSelection);
       final var buttonFactory = new PrivateTemplateButtonFactoryImpl(
@@ -221,15 +222,14 @@ public class AppMain extends Application {
           msgService,
           nodeViewSuperVisor,
           settings.ui.currentWorkspaceZoomLevel);
-      Map<String, CompileConfig> idToCompileConfig =
-          createCompileConfigs(manifest.compilerConfig, settings.language.get());
-      final CompileConfig localCompileConfig = idToCompileConfig.get(ID_LOCAL);
-      final CompileConfig remoteCompileConfig = idToCompileConfig.get(ID_REMOTE);
-
+      Map<String, CompilerConfig> idToCompilerConfig =
+          createCompilerConfigs(manifest.compilerConfig, settings.locale.get());
+      final CompilerConfig localCompilerConfig = idToCompilerConfig.get(ID_LOCAL);
+      final CompilerConfig remoteCompilerConfig = idToCompilerConfig.get(ID_REMOTE);
       final var localRuntimeCtrl = RmiLocalBhRuntimeController.create(
           simCmdProcessor, msgService, scriptRepository, manifest.runtime.launch.localStart);
       final var localBhProgramCtrl =
-          new LocalBhProgramLauncherImpl(localCompileConfig, localRuntimeCtrl, msgService);
+          new LocalBhProgramLauncherImpl(localCompilerConfig, localRuntimeCtrl, msgService);
       final var remoteRuntimeCtrl = RmiRemoteBhRuntimeController.create(
           msgService,
           scriptRepository,
@@ -238,7 +238,7 @@ public class AppMain extends Application {
           manifest.runtime.launch.remoteGetPort,
           manifest.runtime.launch.remoteGetDestPath);
       final var remoteBhProgramCtrl =
-          new RemoteBhProgramLauncherImpl(remoteCompileConfig, remoteRuntimeCtrl, msgService);
+          new RemoteBhProgramLauncherImpl(remoteCompilerConfig, remoteRuntimeCtrl, msgService);
 
       simulator.getCallbackRegistry().getOnKeyPressed().add(
           key -> onKeyPressed(key, localRuntimeCtrl, remoteRuntimeCtrl, settings.runtime));
@@ -262,7 +262,7 @@ public class AppMain extends Application {
       final var entryPointPresenter = new EntryPointPresenter(
           wss, localRuntimeCtrl, remoteRuntimeCtrl, nodeViewSuperVisor);
       final var mainRoutineIds = List.of(
-          localCompileConfig.getMainRoutineName(), remoteCompileConfig.getMainRoutineName());
+          localCompilerConfig.getMainRoutineName(), remoteCompilerConfig.getMainRoutineName());
       final var debugMsgProcessor =
           new DebugMessageProcessorImpl(wss, debugger, entryPointPresenter, mainRoutineIds);
       final var msgProcessor = new IoMessageProcessorImpl(msgService);
@@ -341,7 +341,7 @@ public class AppMain extends Application {
       }
     } catch (Throwable e) {
       String cause = "\n  " + (e.getCause() == null ? "" : e.getCause());
-      String msg = "Application Start Error.\n  %s%s".formatted(e, cause);
+      String msg = "Application Start Error.\n  %s  %s".formatted(e, cause);
       logger.error(msg);
       msgService.alert(AlertType.ERROR, msg, null, e.toString(), ButtonType.OK);
       System.exit(-1);
@@ -349,9 +349,7 @@ public class AppMain extends Application {
   }
 
   /** シミュレータを作成する. */
-  private static BhSimulator createSimulator(Path simLangeFile, Path simSettingFile)
-      throws Exception {
-    BhSimulatorFactory.initializeTextDb(simLangeFile.toAbsolutePath().toString());
+  private static BhSimulator createSimulator(Path simSettingFile) throws Exception {
     BhSimulatorSettings settings = importFromJson(new BhSimulatorSettings(), simSettingFile);
     return BhSimulatorFactory.create(settings);
   }
@@ -361,21 +359,21 @@ public class AppMain extends Application {
    *
    * @param configFilePath コンパイルに関する設定が書かれたファイルのパス
    * @param language 言語設定
-   * @return ID と {@link CompileConfig} の対応関係を格納したマップ
+   * @return ID と {@link CompilerConfig} の対応関係を格納したマップ
    * @throws AppInitializationException 設定ファイルの読み込みに失敗した場合, もしくは,
    *     ID が local と remote の項目が設定ファイルに存在しない場合
    */
-  private static Map<String, CompileConfig> createCompileConfigs(
+  private static Map<String, CompilerConfig> createCompilerConfigs(
       Path configFilePath, String language)
       throws AppInitializationException {
-    Map<String, CompileConfig> idToCompileConfig;
+    Map<String, CompilerConfig> idToCompilerConfig;
     try {
-      idToCompileConfig = CompileConfig.readConfig(configFilePath, language);
+      idToCompilerConfig = CompilerConfig.readConfig(configFilePath, language);
     } catch (Exception e) {
       throw new AppInitializationException("Failed to read a compile configuration file.", e);
     }
-    if (idToCompileConfig.containsKey(ID_LOCAL) && idToCompileConfig.containsKey(ID_REMOTE)) {
-      return idToCompileConfig;
+    if (idToCompilerConfig.containsKey(ID_LOCAL) && idToCompilerConfig.containsKey(ID_REMOTE)) {
+      return idToCompilerConfig;
     }
     throw new AppInitializationException(
         "The compile configuration must contain entries whose IDs are 'local' and 'remote'.\n  (%s)"
@@ -462,16 +460,23 @@ public class AppMain extends Application {
 
   /** オブジェクトをファイルに保存する. */
   private static void exportToJson(Object src, Path path) {
-    var gson = new GsonBuilder().setPrettyPrinting().create();
-    try (var jw = gson.newJsonWriter(new FileWriter(path.toAbsolutePath().toString()))) {
+    Gson gson = new GsonBuilder()
+        .setPrettyPrinting()
+        .registerTypeAdapterFactory(new ReferenceTypeAdapterFactory())
+        .create();
+    try {
       Files.createDirectories(path.toAbsolutePath().getParent());
-      gson.toJson(src, src.getClass(), jw);
+      try (var jw = gson.newJsonWriter(new FileWriter(path.toAbsolutePath().toString()))) {
+        gson.toJson(src, src.getClass(), jw);
+      }
     } catch (IOException e) { /* Do nothing.*/ }
   }
 
   /** オブジェクトの値をファイルから読み込む. */
   private static <T> T importFromJson(T defaultVal, Path path) {
-    var gson = new Gson();
+    Gson gson = new GsonBuilder()
+        .registerTypeAdapterFactory(new ReferenceTypeAdapterFactory())
+        .create();
     try (var jr = gson.newJsonReader(new FileReader(path.toAbsolutePath().toString()))) {
       return gson.fromJson(jr, defaultVal.getClass());
     } catch (IOException e) { /* Do nothing.*/ }

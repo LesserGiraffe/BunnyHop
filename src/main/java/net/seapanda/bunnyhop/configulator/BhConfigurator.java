@@ -98,9 +98,11 @@ public class BhConfigurator extends Application {
   /** アプリケーションの設定をファイルに保存する. */
   private static void exportSettings(Object src, Path path) {
     var gson = new GsonBuilder().setPrettyPrinting().create();
-    try (var jw = gson.newJsonWriter(new FileWriter(path.toAbsolutePath().toString()))) {
+    try {
       Files.createDirectories(path.toAbsolutePath().getParent());
-      gson.toJson(src, src.getClass(), jw);
+      try (var jw = gson.newJsonWriter(new FileWriter(path.toAbsolutePath().toString()))) {
+        gson.toJson(src, src.getClass(), jw);
+      }
     } catch (IOException e) { /* Do nothing.*/ }
   }
 
@@ -120,13 +122,13 @@ public class BhConfigurator extends Application {
 
   @FXML
   private void initialize() {
-    Language language = Language.fromValue(bhSettings.language.get());
+    Language language = Language.fromValue(bhSettings.locale.get());
     if (language != null) {
       languageComboBox.setValue(language);
     }
     languageComboBox.valueProperty().addListener((obs, oldVal, newVal) -> {
-      bhSettings.language.set(newVal.getValue());
-      bhSimSettings.language.set(newVal.getValue());
+      bhSettings.locale.set(newVal.getValue());
+      bhSimSettings.locale.set(newVal.getValue());
     });
     resetWindowStatesButton.setOnAction(action -> {
       var settings = new BhSettings();

@@ -143,7 +143,6 @@ task jlink(type: Exec) {
       fileset(dir: "$projectDir/../$appDirName")
     }
     delete fileTree("$projectDir/../$projName/$appDirName/Log"){}
-    delete fileTree("$projectDir/../$projName/$appDirName/BhExecEnvLog"){}
     delete fileTree("$projectDir/../$projName/$appDirName/Compiled"){}
     delete fileTree("$projectDir/../$projName/$appDirName/UserData/Text"){}
     delete fileTree("$projectDir/../$projName/$appDirName/UserData/Audio"){}
@@ -156,7 +155,7 @@ task runSelfContained(type: Exec) {
   doFirst {
     commandLine (
     "$projectDir/../$projName/bin/java",
-      ('-splash:' + "$projectDir/../$projName/$appDirName/BhView/images/splash.png"),
+      ('-splash:' + "$projectDir/../$projName/$appDirName/UI/Images/splash.png"),
       '-cp', "$projectDir/../$projName/$appDirName/$jarLibName/*",
        application.mainClass.get())
   }

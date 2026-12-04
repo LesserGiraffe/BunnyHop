@@ -51,7 +51,7 @@ public class BhNodeViewGroup {
   /** このグループを持つ {@link BhNodeViewGroup}. */
   final BhNodeViewGroup parentGroup;
   /** このグループが内部描画ノードを持つグループの場合 true. */
-  public final boolean inner; 
+  public final boolean inner;
   /** ノードの配置を決めるパラメータ. */
   private Arrangement arrangement;
   /** コネクタ名とそのコネクタにつながる {@link BhNodeView}. */

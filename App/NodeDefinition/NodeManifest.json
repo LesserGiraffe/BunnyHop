@@ -1,0 +1,23 @@
+{
+  "model": {
+    "nodeDir": "./Model/Node",
+    "connectorDir": "./Model/Connector",
+    "templateNodeList": "./Model/TemplateNodeList/TemplateNodeList.json"
+  },
+
+  "eventHandler" : {
+    "dir": "./Model/EventHandler",
+    "bhUtility": "BhUtility.js"
+  },
+
+  "view" : {
+    "styleDir": "./View/Style",
+    "cssDir": "./View/CSS",
+    "privateTemplateButton": "./View/FXML/PrivateTemplateButton.fxml"
+  },
+
+  "locales": {
+    "dir": "./Locales",
+    "fileName": "BhNode.json"
+  }
+}

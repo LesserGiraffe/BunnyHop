@@ -33,7 +33,7 @@ import net.seapanda.bunnyhop.utility.concurrent.reference.ObservableAtomicBoolea
  */
 public class BhSettings {
 
-  public final ConcurrentString language = new ConcurrentString("Japanese");
+  public final ConcurrentString locale = new ConcurrentString("ja");
   public final Simulator simulator = new Simulator();
   public final Debug debug = new Debug();
   public final transient Runtime runtime = new Runtime();

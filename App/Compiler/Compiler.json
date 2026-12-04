@@ -1,0 +1,33 @@
+{
+  "configurations": [
+    {
+      "id": "local",
+      "mainRoutine": "_bhMain",
+      "extensions": [
+        "./Extension/Extension.json"
+      ],
+      "libs": [
+        "./Libs/Locales/${locale}/TextDb.js",
+        "./Libs/Common.js",
+        "./Libs/LocalCommon.js",
+        "./Libs/Extension.js"
+      ],
+      "outFile" : "../Compiled/Local/BhAppScript.js"
+    },
+
+    {
+      "id": "remote",
+      "mainRoutine": "_bhMain",
+      "extensions": [
+        "./Extension/Extension.json"
+      ],
+      "libs": [
+        "./Libs/Locales/${locale}/TextDb.js",
+        "./Libs/Common.js",
+        "./Libs/RemoteCommon.js",
+        "./Libs/Extension.js"
+      ],
+      "outFile" : "../Compiled/Remote/BhAppScript.js"
+    }
+  ]
+}

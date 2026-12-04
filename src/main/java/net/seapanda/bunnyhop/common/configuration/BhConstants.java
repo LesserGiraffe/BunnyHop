@@ -32,14 +32,14 @@ import net.seapanda.bunnyhop.utility.version.AppVersion;
 public class BhConstants {
 
   static {
-    var path = java.nio.file.Path.of(Utility.execPath, "version", "system");
+    var path = java.nio.file.Path.of(Utility.execPath, "Version", "System");
     String version = "";
     try (Stream<String> stream = Files.lines(path)) {
       version = stream.findFirst().orElse("");
     } catch (IOException e) { /* do nothing */ }
 
     if (version.isEmpty()) {
-      System.err.println("Cannot read the System version.");
+      System.err.println("Cannot read the system version.");
     }
     SYS_VERSION = SystemVersion.of(version);
   }
@@ -82,103 +82,6 @@ public class BhConstants {
     /** ノードシフタの大きさ. */
     public static final double NODE_SHIFTER_SIZE = Rem.VAL * 5.6;
   }
-
-  /** ファイルパス関連のパラメータ. */
-//  public static class Path {
-//    /** ディレクトリ名のリスト. */
-//    public static class Dir {
-//
-//      /** fxml と css ファイルがあるディレクトリ. */
-//      public static final String VIEW = "BhView";
-//      /** css ファイルがあるディレクトリ. */
-//      public static final String CSS = "css";
-//      /** fxmlファイルのあるディレクトリ. */
-//      public static final String FXML = "fxml";
-//      /** ノードやコネクタの定義ディレクトリがあるディレクトリ. */
-//      public static final String BH_DEF = "BhDefine";
-//      /** ノード定義ファイルがあるディレクトリ. */
-//      public static final String NODE_DEF = "Node";
-//      /** コネクタ定義ファイルがあるディレクトリ. */
-//      public static final String CONNECTOR_DEF = "Connector";
-//      /** ノードのスタイル定義ファイルがあるディレクトリ. */
-//      public static final String NODE_STYLE_DEF = "NodeStyle";
-//      /** ノードやコネクタのイベントハンドラが書かれたファイルがあるディレクトリ. */
-//      public static final String EVENT_HANDLERS = "EventHandler";
-//      /** テンプレートノードの配置情報が書かれたファイルがあるディレクトリ. */
-//      public static final String TEMPLATE_NODE_LIST = "TemplateNodeList";
-//      /** アイコンなどの画像があるディレクトリ. */
-//      public static final String IMAGES = "IMAGES";
-//      /** ログファイルを置くディレクトリ. */
-//      public static final String LOG = "Log";
-//      /** コンパイルに必要なファイルがあるディレクトリ. */
-//      public static final String COMPILE = "Compile";
-//      /** コンパイルしたファイルを置くディレクトリ. */
-//      public static final String COMPILED = "Compiled";
-//      public static final String BH_RUNTIME = "BhRuntime";
-//      /** 言語ファイルが格納されたディレクトリ. */
-//      public static final String LANGUAGE = "Language";
-//      /** ライセンスファイルが格納されたディレクトリ. */
-//      public static final String LICENSE = "License";
-//      /** 設定ファイルが格納されたディレクトリ. */
-//      public static final String SETTINGS = "Settings";
-//      /** ノード以外の GUI 部品の css ファイルが格納されたディレクトリ. */
-//      public static final String APP_GUI = "AppGUI";
-//    }
-//
-//    /** ファイル名のリスト. */
-//    public static class File {
-//      /** ログファイルの接頭語. */
-//      public static final String LOG_MSG = "msg";
-//      /** アプリの基底部分のビューが定義してあるfxmlファイルの名前. */
-//      public static final String FOUNDATION_FXML = "Foundation.fxml";
-//      /** ワークスペース部分のビューが定義してあるfxmlファイルの名前. */
-//      public static final String WORKSPACE_FXML = "Workspace.fxml";
-//      /** ノードシフタのビューが定義してあるfxmlファイルの名前. */
-//      public static final String NODE_SHIFTER_FXML = "NodeShifter.fxml";
-//      /** BhNodeテンプレートリスト部分のビューが定義してあるfxmlの名前. */
-//      public static final String NODE_SELECTION_VIEW_FXML = "NodeSelectionView.fxml";
-//      /** プライベートテンプレートボタンが定義してあるfxmlの名前. */
-//      public static final String PRIVATE_TEMPLATE_BUTTON_FXML = "PrivateTemplateButton.fxml";
-//      /** コールスタックビューが定義してあるfxmlの名前. */
-//      public static final String CALL_STACK_VIEW_FXML = "CallStackView.fxml";
-//      /** 変数検査ビューが定義してあるfxmlの名前. */
-//      public static final String VARIABLE_INSPECTION_VIEW_FXML = "VariableInspectionView.fxml";
-//      /** デバッグウィンドウの基底部分のビューが定義してある fxml ファイルの名前. */
-//      public static final String DEBUG_WINDOW_FXML = "DebugWindow.fxml";
-//      /** BunnyHop の設定用アプリケーションのビューが定義してある fxml ファイルの名前. */
-//      public static final String BH_CONFIGURATOR_FXML = "BhConfigurator.fxml";
-//      /** BunnyHop の設定用アプリケーションのスタイルが定義してある css ファイルの名前. */
-//      public static final String BH_CONFIGURATOR_CSS = "BhConfigurator.css";
-//      /** テンプレートノードの配置情報が書かれたファイルの名前. */
-//      public static final String TEMPLATE_NODE_LIST_JSON = "TemplateNodeList.json";
-//      /** 外部スクリプトが共通で使用するメソッドを定義したファイルの名前. */
-//      public static final String BH_UTILITY_JS = "BhUtility.js";
-//      /** リモートの BhProgram 実行環境をスタートさせるコマンドを生成するスクリプト名. */
-//      public static final String GEN_REMOTE_START_CMD_JS = "GenerateRemoteStartCmd.js";
-//      /** リモートの BhProgram 実行環境を終わらせるコマンドを生成するスクリプト名. */
-//      public static final String GEN_REMOTE_KILL_CMD_JS = "GenerateRemoteKillCmd.js";
-//      /** リモートの BhProgram 実行環境の TCP ポートを取得するコマンドを生成するスクリプト名. */
-//      public static final String GEN_GET_PORT_CMD_JS = "GenerateGetPortCmd.js";
-//      /** BhProgram のコピー先パスを生成するスクリプト名. */
-//      public static final String GEN_REMOTE_DEST_PATH_JS = "GenerateRemoteDestPath.js";
-//      /** ローカルの BhProgram 実行環境をスタートさせるコマンドを生成するスクリプト名. */
-//      public static final String GEN_LOCAL_START_CMD_JS = "GenerateLocalStartCmd.js";
-//      /** BunnyHopのアイコン画像名. */
-//      public static final String BUNNY_HOP_ICON = "BunnyHop16.png";
-//      /** 言語ファイルの名前. */
-//      public static final String LANGUAGE_FILE = "BunnyHop.json";
-//      /** 言語ファイルの名前. */
-//      public static final String NODE_LANGUAGE_FILE = "BhNode.json";
-//      /** シミュレータの言語ファイルの名前. */
-//      public static final String SIM_LANGUAGE_FILE = "BhSimulator.json";
-//      /** 設定ファイルの名前. */
-//      public static final String BH_SETTINGS_JSON = "BhSettings.json";
-//      /** シミュレータの設定ファイルの名前. */
-//      public static final String BH_SIM_SETTINGS_JSON = "BhSimSettings.json";
-//      /** コンパイルに関する設定ファイル. */
-//      public static final String COMPILE_JSON = "Compile.json";
-//    }
-//  }
 
   /** ノードやコネクタ定義のパラメータ. */
   public static class BhModelDef {

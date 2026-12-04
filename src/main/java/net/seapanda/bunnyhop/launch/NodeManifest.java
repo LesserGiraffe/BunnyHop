@@ -21,6 +21,7 @@ import com.google.gson.GsonBuilder;
 import java.io.FileReader;
 import java.io.IOException;
 import java.nio.file.Path;
+import net.seapanda.bunnyhop.utility.serialization.PathTypeAdapter;
 
 /**
  * マニフェストファイルに記述された, ノードが使用する各種ファイルおよびディレクトリの絶対パスを格納するクラス.
@@ -31,10 +32,10 @@ class NodeManifest {
 
   private static final Path initPath = Path.of("");
 
-  public final Model model;
-  public final EventHandler eventHandler;
-  public final View view;
-  public final Locales locales;
+  final Model model;
+  final EventHandler eventHandler;
+  final View view;
+  final Locales locales;
 
   /** コンストラクタ (デシリアライズ用). */
   private NodeManifest() {
@@ -45,13 +46,13 @@ class NodeManifest {
   }
 
   /** ノードのモデルを定義したファイルおよびディレクトリのパスをまとめたクラス. */
-  public static class Model {
+  static class Model {
     /** ノードを定義したファイルを格納したディレクトリのパス. */
-    public final Path nodeDir;
+    final Path nodeDir;
     /** コネクタを定義したファイルを格納したディレクトリのパス. */
-    public final Path connectorDir;
-    /** ノード選択リストを定義したファイルのパス. */
-    public final Path templateNodeList;
+    final Path connectorDir;
+    /** テンプレートノードの一覧を定義したファイルのパス. */
+    final Path templateNodeList;
 
     /** コンストラクタ (デシリアライズ用). */
     private Model() {
@@ -62,11 +63,11 @@ class NodeManifest {
   }
 
   /** イベントハンドラを定義したファイルおよびディレクトリのパスをまとめたクラス. */
-  public static class EventHandler {
+  static class EventHandler {
     /** イベントハンドラを格納したディレクトリのパス. */
-    public final Path dir;
+    final Path dir;
     /** イベントハンドラ全体で使用するユーティリティオブジェクトを生成するスクリプトのファイル名. */
-    public final String bhUtility;
+    final String bhUtility;
 
     /** コンストラクタ (デシリアライズ用). */
     private EventHandler() {
@@ -76,13 +77,13 @@ class NodeManifest {
   }
 
   /** ノードのビューに関するファイルおよびディレクトリのパスをまとめたクラス. */
-  public static class View {
+  static class View {
     /** ノードのスタイルを記述したファイルを格納したディレクトリのパス. */
-    public final Path styleDir;
+    final Path styleDir;
     /** CSS ファイルを格納したディレクトリのパス. */
-    public final Path cssDir;
+    final Path cssDir;
     /** プライベートテンプレートを作成するボタンを定義した FXML ファイルのパス. */
-    public final Path privateTemplateButton;
+    final Path privateTemplateButton;
 
     /** コンストラクタ (デシリアライズ用). */
     private View() {
@@ -93,11 +94,11 @@ class NodeManifest {
   }
 
   /** ローカライズに関するファイルおよびディレクトリのパスをまとめたクラス. */
-  public static class Locales {
+  static class Locales {
     /** 言語ファイル格納するディレクトリのパス. */
-    public final Path dir;
+    final Path dir;
     /** 言語ファイルの名前. */
-    public final String fileName;
+    final String fileName;
 
     /** コンストラクタ (デシリアライズ用). */
     private Locales() {
@@ -116,7 +117,7 @@ class NodeManifest {
    * @return 作成した {@link NodeManifest}
    * @throws IOException マニフェストファイルの読み込みに失敗した場合
    */
-  public static NodeManifest create(Path filePath) throws IOException {
+  static NodeManifest create(Path filePath) throws IOException {
     Path basePath = filePath.toAbsolutePath().getParent();
     Gson gson = new GsonBuilder()
         .registerTypeAdapter(Path.class, new PathTypeAdapter(basePath))

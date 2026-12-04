@@ -181,7 +181,7 @@ public class RmiRemoteBhRuntimeController implements RemoteBhRuntimeController {
     } catch (Exception e) {
       disconnectImpl(0);
       msgService.error(TextDefs.BhRuntime.Remote.failedToRun.get());
-      LogManager.logger().error("Failed to run %s. (remote)", filePath.getFileName());
+      LogManager.logger().error(e, "Failed to run %s. (remote)", filePath.getFileName());
     }
     return false;
   }

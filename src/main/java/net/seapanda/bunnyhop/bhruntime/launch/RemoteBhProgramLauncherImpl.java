@@ -23,7 +23,7 @@ import java.util.Optional;
 import javafx.scene.control.Alert;
 import net.seapanda.bunnyhop.bhruntime.ctrl.remote.RemoteBhRuntimeController;
 import net.seapanda.bunnyhop.common.text.TextDefs;
-import net.seapanda.bunnyhop.compile.CompileConfig;
+import net.seapanda.bunnyhop.compile.CompilerConfig;
 import net.seapanda.bunnyhop.compiler.api.BhCompilerFactory;
 import net.seapanda.bunnyhop.compiler.api.CompileError;
 import net.seapanda.bunnyhop.compiler.api.CompileOption;
@@ -38,22 +38,22 @@ import net.seapanda.bunnyhop.service.message.MessageService;
  */
 public class RemoteBhProgramLauncherImpl implements RemoteBhProgramLauncher {
 
-  private final CompileConfig compileConfig;
+  private final CompilerConfig compilerConfig;
   private final RemoteBhRuntimeController runtimeCtrl;
   private final MessageService msgService;
 
   /**
    * コンストラクタ.
    *
-   * @param compileConfig コンパイルに関する設定を格納したオブジェクト
+   * @param compilerConfig コンパイルに関する設定を格納したオブジェクト
    * @param controller BhProgram の実行環境を操作するオブジェクト
    * @param msgService アプリケーションユーザにメッセージを出力するためのオブジェクト.
    */
   public RemoteBhProgramLauncherImpl(
-      CompileConfig compileConfig,
+      CompilerConfig compilerConfig,
       RemoteBhRuntimeController controller,
       MessageService msgService) {
-    this.compileConfig = compileConfig;
+    this.compilerConfig = compilerConfig;
     this.runtimeCtrl = controller;
     this.msgService = msgService;
   }
@@ -74,11 +74,11 @@ public class RemoteBhProgramLauncherImpl implements RemoteBhProgramLauncher {
    */
   private Optional<Path> compile(SourceSet sourceSet) {
     CompileOption option = CompileOption.builder()
-        .libPaths(compileConfig.getLibPaths())
-        .extensionPaths(compileConfig.getExtensionPaths())
-        .outFile(compileConfig.getOutputFilePath())
+        .libPaths(compilerConfig.getLibPaths())
+        .extensionPaths(compilerConfig.getExtensionPaths())
+        .outFile(compilerConfig.getOutputFilePath())
         .mainRoutineLaunchEvent(PROGRAM_START.toString())
-        .mainRoutineName(compileConfig.getMainRoutineName())
+        .mainRoutineName(compilerConfig.getMainRoutineName())
         .build();
     try {
       Path outFile = BhCompilerFactory.create().compile(sourceSet, option);

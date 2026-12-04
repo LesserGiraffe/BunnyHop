@@ -1,5 +1,5 @@
 {
-  "language": "Japanese",
+  "locale": "ja",
   "simulator": {
     "initTimeout": 15,
     "focusOnStartBhProgram": false
@@ -14,10 +14,10 @@
   "ui": {
     "trackNodeInCurrentWorkspace": false,
     "trackNodeInInactiveWorkspace": true,
-    "currentNodeSelectionViewZoomLevel": -4,
+    "currentNodeSelectionViewZoomLevel": -1,
     "currentWorkspaceZoomLevel": -1,
-    "nodeSelectionSplitPos": 0.8904619970193741,
-    "notificationSplitPos": 0.7291666666666666,
+    "nodeSelectionSplitPos": -1.0,
+    "notificationSplitPos": 0.8,
     "notificationViewShowed": true
   },
   "search": {
@@ -35,8 +35,8 @@
   "mainWindow": {
     "width": 1360,
     "height": 762,
-    "posX": 245,
-    "posY": 142,
+    "posX": 280,
+    "posY": 90,
     "maximized": false
   },
   "debugWindow": {

@@ -1,5 +1,5 @@
 {
-  "language": "Japanese",
+  "locale": "ja",
   "ui": {
     "scale": 1.0,
     "x2SkinDpiThreshold": 122.0

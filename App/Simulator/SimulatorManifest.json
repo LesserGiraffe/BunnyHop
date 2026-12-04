@@ -1,0 +1,39 @@
+{
+  "assets": {
+    "image": {
+      "box": "./Images/box.png",
+      "changeLightAngle": "./Images/changeLightAngle.png",
+      "changeLightLength": "./Images/changeLightLength.png",
+      "changeLightRadius": "./Images/changeLightRadius.png",
+      "closedTrashbox": "./Images/closedTrashbox.png",
+      "colorPicker": "./Images/colorPicker.png",
+      "heavyBox": "./Images/heavyBox.png",
+      "keyA": "./Images/keyA.png",
+      "keyD": "./Images/keyD.png",
+      "keyF": "./Images/keyF.png",
+      "keyS": "./Images/keyS.png",
+      "keyW": "./Images/keyW.png",
+      "lamp": "./Images/lamp.png",
+      "lightBox": "./Images/dice.png",
+      "povCtrl": "./Images/povCtrl.png",
+      "raspicarMove": "./Images/raspicarMove.png",
+      "rotation": "./Images/rotation.png",
+      "ruler": "./Images/ruler.png",
+      "sight": "./Images/sight.png",
+      "stopMoving": "./Images/stopMoving.png"
+    },
+    "model": {
+      "heavyBox": "./Models/HeavyBox.glb",
+      "lamp": "./Models/Lamp.glb",
+      "lightBox": "./Models/Dice.glb",
+      "raspiCar": "./Models/RaspiCar.glb",
+      "stage": "./Models/Stage.glb"
+    }
+  },
+
+  "locales": {
+    "dir": "./Locales",
+    "fontFileName": "Font.ttf",
+    "messageFileName": "BhSimulator.json"
+  }
+}

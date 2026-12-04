@@ -12,7 +12,7 @@ google-java-format_windows-x86-64.exe
 /App/Log
 /App/Compiled
 /App/BhExecEnvLog
-/App/Actions/open_jtalk
+/App/ExternalTools/open_jtalk
 /App/net.seapanda.bunnyhop.jar
 /App/BhProgramExecEnvironment.jar
 /App/Jlib
