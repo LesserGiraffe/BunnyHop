@@ -6,8 +6,8 @@
   },
   "debug": {
     "maxCallStackItems": 32,
-    "canSetBreakpoint": false,
-    "debugWindowVisible": false,
+    "canSetBreakpoint": true,
+    "debugWindowVisible": true,
     "maxListVarTreeChildren": 100,
     "maxErrMsgChars": 4096
   },
@@ -17,7 +17,7 @@
     "currentNodeSelectionViewZoomLevel": -1,
     "currentWorkspaceZoomLevel": -1,
     "nodeSelectionSplitPos": -1.0,
-    "notificationSplitPos": 0.8,
+    "notificationSplitPos": 0.7131410256410257,
     "notificationViewShowed": true
   },
   "search": {
@@ -33,17 +33,17 @@
     "textChangeUndoEnabled": true
   },
   "mainWindow": {
-    "width": -2147483648,
-    "height": -2147483648,
-    "posX": -2147483648,
-    "posY": -2147483648,
+    "width": 1360,
+    "height": 762,
+    "posX": 280,
+    "posY": 90,
     "maximized": false
   },
   "debugWindow": {
-    "width": -2147483648,
-    "height": -2147483648,
-    "posX": -2147483648,
-    "posY": -2147483648,
+    "width": 150,
+    "height": 187,
+    "posX": 1589,
+    "posY": 690,
     "maximized": false
   }
 }

@@ -1,0 +1,6 @@
+{
+  "log": {
+    "dir": "../Log/BhRuntime",
+    "filePrefix": "msg"
+  }
+}

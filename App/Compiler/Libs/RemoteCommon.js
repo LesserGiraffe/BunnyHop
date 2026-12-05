@@ -9,8 +9,7 @@ let _MOVE_CMD = {
 };
 
 function createHwCtrl() {
-  let execPath = bhScriptHelper.util.getExecPath();
-  let hwCtrlPath = _jPaths.get(execPath, 'ExternalTools', 'hwctrl').toAbsolutePath();
+  let hwCtrlPath = _jPaths.get(_execPath, 'ExternalTools', 'hwctrl').toAbsolutePath();
   return bhScriptHelper.factory.newStdioCmdDispatcher(hwCtrlPath);
 }
 

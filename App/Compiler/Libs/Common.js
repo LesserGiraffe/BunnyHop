@@ -24,6 +24,8 @@ let _idxNextNodeInstId = 1;
 let _idxErrorMsgs = 2;
 let _idxVarStack = 3;
 let _threadContext = _createThreadContext();
+let _execPath = bhScriptHelper.util.getExecPath();
+
 let _syncTimer = (function () {
   let timer = bhScriptHelper.factory.newSyncTimer(0, true);
   return {
@@ -31,12 +33,15 @@ let _syncTimer = (function () {
     maxCount: timer.MAX_COUNT
   };
 })();
+
 let _semaphore = (function () {
   return {
     minPermits: 0,
     maxPermits: 0x7FFF_FFFF
   };
 })();
+
+
 // 倍精度浮動小数点数で表現可能な値の中で long 型の最大値を超えない最大の値.
 let _nearestLongMax = Number(0x7FFFFFFFFFFFFC00n);
 let _nearestLongMin = -_nearestLongMax;
@@ -790,6 +795,8 @@ let _nilSound = _createSound(0, 0, 0);
 let _minAudioVolume = 0;
 let _maxAudioVolume = 100;
 let _audioVolume = new _jAtomicInt(80);
+let _audioCtrl = bhScriptHelper.factory.newAudioController(_execPath, 'UserData', 'Audio');
+
 
 function _setAudioVolume(val) {
   val = Math.round(_clamp(val, _minAudioVolume, _maxAudioVolume));
@@ -902,7 +909,7 @@ function _playMelodies(soundList, reverse) {
   let line = null;
   try {
     let info = new _jDataLine.Info(_jClass.forName('javax.sound.sampled.SourceDataLine'), format);
-    line = bhScriptHelper.audio.findSourceDataLine(info);
+    line = _audioCtrl.findSourceDataLine(info);
     line.open(format, waveBuf.length);
     controlAudioVolume(_getNormalizedAudioVolume(), line);
     line.start();
@@ -990,9 +997,8 @@ function _sayLine(line) {
 
 function _runSayCmd(word, cmd, charset) {
   word = bhScriptHelper.util.substringByBytes(word, 1000, charset);
-  let execPath = bhScriptHelper.util.getExecPath();
-  let wavFilePath = _jPaths.get(execPath, 'ExternalTools', 'open_jtalk', `${_getSerialNo()}.wav`).toAbsolutePath();
-  let sayCmdPath = _jPaths.get(execPath, 'ExternalTools', cmd).toAbsolutePath();
+  let wavFilePath = _jPaths.get(_execPath, 'ExternalTools', 'open_jtalk', `${_getSerialNo()}.wav`).toAbsolutePath();
+  let sayCmdPath = _jPaths.get(_execPath, 'ExternalTools', cmd).toAbsolutePath();
   let procBuilder = new _jProcBuilder(sayCmdPath.toString(), `"${word}"`, wavFilePath.toString());
   try {
     let process = procBuilder.start();
@@ -1002,7 +1008,7 @@ function _runSayCmd(word, cmd, charset) {
     return;
   }
   try {
-    bhScriptHelper.audio.play(wavFilePath, _getNormalizedAudioVolume());
+    _audioCtrl.play(wavFilePath, _getNormalizedAudioVolume());
     _jFiles.delete(wavFilePath);
   } catch (e) {
     throw _newBhProgramException('_say', e);
@@ -1340,10 +1346,12 @@ function checkFilePath(filePath) {
 //              テキストデータの保存 / 読み出し
 //==================================================================
 
+let _textFileManager = bhScriptHelper.factory.newTextFileManager(_execPath, 'UserData', 'Text');
+
 function _saveText(text, path) {
   try {
     checkFilePath(path);
-    bhScriptHelper.file.text.save(text, path + '.txt');
+    _textFileManager.save(text, path + '.txt');
   } catch (e) {
     throw e.isBhProgramException ? e : _newBhProgramException('_saveText', e);
   }
@@ -1352,7 +1360,7 @@ function _saveText(text, path) {
 function _loadText(path) {
   try {
     checkFilePath(path);
-    return String(bhScriptHelper.file.text.load(path + '.txt'));
+    return String(_textFileManager.load(path + '.txt'));
   } catch (e) {
     if (e.javaException instanceof _jNoSuchFileException
         || e.javaException instanceof _jFileNotFoundException) {
@@ -1365,7 +1373,7 @@ function _loadText(path) {
 function _getTextFiles() {
   try {
     let paths = [];
-    for (let filePath of bhScriptHelper.file.text.getFiles()) {
+    for (let filePath of _textFileManager.getFiles()) {
       filePath = String(filePath);
       if (!filePath.endsWith('.txt')) {
         continue;
@@ -1382,7 +1390,7 @@ function _getTextFiles() {
 function _deleteTextFile(path) {
   try {
     checkFilePath(path);
-    bhScriptHelper.file.text.delete(path + '.txt');
+    _textFileManager.delete(path + '.txt');
   } catch (e) {
     throw e.isBhProgramException ? e : _newBhProgramException('_deleteTextFile', e);
   }
@@ -1406,7 +1414,7 @@ function _recordAudio(path, time) {
     if (!_isInRange(time, _minRecordTime, _maxRecordTime)) {
       throw _newBhProgramException(_textDb.errMsg.invalidRecordTime(time, _minRecordTime, _maxRecordTime));
     }
-    bhScriptHelper.audio.record(path + '.wav', time);
+    _audioCtrl.record(path + '.wav', time);
   } catch (e) {
     if (e.javaException instanceof _jLineUnavailableException) {
       throw _newBhProgramException(_textDb.errMsg.audioInputDeviceNotFound());
@@ -1418,7 +1426,7 @@ function _recordAudio(path, time) {
 function _playAudio(path) {
   try {
     checkFilePath(path);
-    bhScriptHelper.audio.play(path + '.wav', _getNormalizedAudioVolume());
+    _audioCtrl.play(path + '.wav', _getNormalizedAudioVolume());
   } catch (e) {
     if (e.javaException instanceof _jNoSuchFileException
         || e.javaException instanceof _jFileNotFoundException) {
@@ -1434,7 +1442,7 @@ function _playAudio(path) {
 function _getAudioFiles() {
   try {
     let paths = [];
-    for (let filePath of bhScriptHelper.audio.getFiles()) {
+    for (let filePath of _audioCtrl.getFiles()) {
       filePath = String(filePath);
       if (!filePath.endsWith('.wav')) {
         continue;
@@ -1451,7 +1459,7 @@ function _getAudioFiles() {
 function _deleteAudioFile(path) {
   try {
     checkFilePath(path);
-    bhScriptHelper.audio.delete(path + '.wav');
+    _audioCtrl.delete(path + '.wav');
   } catch (e) {
     throw e.isBhProgramException ? e : _newBhProgramException('_deleteAudioFile', e);
   }
@@ -1468,7 +1476,7 @@ function _findSoundPressureAverage(time) {
     if (!_isInRange(time, _minRecordTime, 0xFFFF_FFFF)) {
       throw _newBhProgramException(_textDb.errMsg.invalidMeasurementTime(time, _minRecordTime, 0xFFFF_FFFF));
     }
-    return bhScriptHelper.audio.findSoundPressureAverage(time);
+    return _audioCtrl.findSoundPressureAverage(time);
   } catch (e) {
     if (e.javaException instanceof _jLineUnavailableException) {
       throw _newBhProgramException(_textDb.errMsg.audioInputDeviceNotFound());
@@ -1482,7 +1490,7 @@ function _findSoundPressurePeak(time) {
     if (!_isInRange(time, _minRecordTime, 0xFFFF_FFFF)) {
       throw _newBhProgramException(_textDb.errMsg.invalidMeasurementTime(time, _minRecordTime, 0xFFFF_FFFF));
     }
-    return bhScriptHelper.audio.findSoundPressurePeak(time);
+    return _audioCtrl.findSoundPressurePeak(time);
   } catch (e) {
     if (e.javaException instanceof _jLineUnavailableException) {
       throw _newBhProgramException(_textDb.errMsg.audioInputDeviceNotFound());
