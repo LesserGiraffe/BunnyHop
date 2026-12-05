@@ -376,6 +376,7 @@
       "RepeatStat": "くり返し",
       "ReturnStat": "関数から抜ける",
       "WhileStat": "条件付きくり返し",
+      "InfiniteLoopStat": "終わらないくり返し",
       "ExpAdapterStat": "式を文に変換する",
       "ListAdapterStat": "リストを文に変換する",
       "PrintStat": "文字列を出力する",

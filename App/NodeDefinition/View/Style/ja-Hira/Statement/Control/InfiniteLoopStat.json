@@ -1,0 +1,19 @@
+{
+  "import" : ["../../../Common/CtrlStat.json"],
+
+  "connective" : {
+    "inner" : {
+      "arrangement" : "Column",
+      "space" : 1.5,
+      "subGroup0" : {
+        "arrangement" : "Row",
+        "connectorList" : ["${L1}{ずっと くりかえす}"]
+      },
+      "subGroup1" : {
+        "arrangement" : "Column",
+        "connectorList" : ["LoopStat"]
+      }
+    }
+  }
+  }
+}

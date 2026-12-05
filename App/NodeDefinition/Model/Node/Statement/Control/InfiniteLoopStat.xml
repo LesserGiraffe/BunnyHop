@@ -1,0 +1,30 @@
+<Node
+  type="connective"
+  bhNodeID="idInfiniteLoopStat"
+  name="InfiniteLoopStat"
+  nodeStyleID="InfiniteLoopStat.json"
+  breakpoint="set"
+  entryPoint="selectable"
+  onMovedFromChildToWS="OnStatMovedToWS.js"
+  onMovedFromWsToChild="OnStatMovedToChild.js"
+  onDeletionRequested="OnStatOrDeclDeletionRequested.js"
+  onCutRequested="OnCutRequested.js"
+  onCopyRequested="OnCopyRequested.js"
+  onUiEventReceived="OnUiEventReceivedByStat.js"
+  onAliasAsked="OnAliasAsked.js"
+  version="bhn-0.1.0">
+
+  <ConnectorSection name="Statement">
+
+    <Connector
+      bhConnectorID="idInfiniteLoopStat.cnctr0"
+      import="idStatCnctr"
+      name="LoopStat"/>
+
+    <Connector
+      bhConnectorID="idInfiniteLoopStat.cnctr1"
+      import="idStatCnctr"
+      name="NextStat"/>
+
+  </ConnectorSection>
+</Node>

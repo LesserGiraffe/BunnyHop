@@ -99,6 +99,7 @@
       "idIfElseStat",
       "idRepeatStat",
       "idWhileStat",
+      "idInfiniteLoopStat",
       "idBreakStat", 
       "idContinueStat",
       "idCompoundStat",
