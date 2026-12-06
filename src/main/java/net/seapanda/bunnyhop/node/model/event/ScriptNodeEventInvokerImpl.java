@@ -154,7 +154,7 @@ public class ScriptNodeEventInvokerImpl implements ScriptNodeEventInvoker {
   public boolean onDeletionRequested(
       BhNode target,
       Collection<? extends BhNode> nodesToDelete,
-      CauseOfDeletion causeOfDeletion,
+      CauseOfDeletion cause,
       UserOperation userOpe) {
     ScriptNameAndScript defined = getScript(target.getId(), EventType.ON_DELETION_REQUESTED);
     if (defined == null) {
@@ -162,7 +162,7 @@ public class ScriptNodeEventInvokerImpl implements ScriptNodeEventInvoker {
     }
     Map<String, Object> nameToObj = new HashMap<>();
     nameToObj.put(BhConstants.JsIdName.BH_TARGET_NODES, new ArrayList<>(nodesToDelete));
-    nameToObj.put(BhConstants.JsIdName.BH_CAUSE_OF_DELETION, causeOfDeletion);
+    nameToObj.put(BhConstants.JsIdName.BH_CAUSE_OF_DELETION, cause);
     try (Context cx = Context.enter()) {
       ScriptableObject scope = createScriptScope(cx, target, userOpe, nameToObj);
       return (Boolean) defined.script().exec(cx, scope, SCRIPTABLE_UNDEFINED);

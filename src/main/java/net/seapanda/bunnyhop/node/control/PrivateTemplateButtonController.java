@@ -29,6 +29,7 @@ import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
 import net.seapanda.bunnyhop.node.model.BhNode;
 import net.seapanda.bunnyhop.node.model.factory.MvcType;
+import net.seapanda.bunnyhop.node.model.service.BhNodePlacer;
 import net.seapanda.bunnyhop.node.model.traverse.CallbackInvoker;
 import net.seapanda.bunnyhop.nodeselection.control.BhNodeSelectionViewManager;
 import net.seapanda.bunnyhop.nodeselection.view.BhNodeSelectionView;
@@ -71,11 +72,11 @@ public class PrivateTemplateButtonController {
     this.button = button;
     this.nodeSelViewFactory = nodeSelViewFactory;
     this.nodeSelViewManager = nodeSelViewManager;
-    setEventHandlers();
+    setEventHandlers(txnManager);
     scheduleTemplateNodeCreation(txnManager);
   }
 
-  private void setEventHandlers() {
+  private void setEventHandlers(TransactionManager txnManager) {
     button.setOnAction(this::showOrHideTemplateNodes);
     button.addEventFilter(MouseEvent.ANY, this::consumeIfNotAcceptable);
     button.setOnMouseEntered(
@@ -84,6 +85,8 @@ public class PrivateTemplateButtonController {
     button.focusedProperty().addListener(
         (obs, oldVal, newVal) ->
             Optional.ofNullable(nodeSelView).ifPresent(nodeSelViewManager::addNodeSelectionView));
+
+    node.getCallbackRegistry().getOnDeleting().add(event -> deleteTemplateNodes(txnManager));
   }
 
   /** ノード選択ビューの表示/非表示を切り替える. */
@@ -117,9 +120,14 @@ public class PrivateTemplateButtonController {
         .orElse(false);
   }
 
-  /**
-   * トランザクションの終わりに, テンプレートノードの作成を実行するようにする.
-   */
+  /** {@link #templateNodes} を削除する. */
+  private void deleteTemplateNodes(TransactionManager txnManager) {
+    TransactionContext context = txnManager.begin();
+    BhNodePlacer.deleteNodes(templateNodes.reversed(), context.userOpe());
+    txnManager.end();
+  }
+
+  /** トランザクションの終わりに, テンプレートノードの作成を実行するようにする. */
   private void scheduleTemplateNodeCreation(TransactionManager txnManager) {
     if (node.isTemplate()) {
       return;
@@ -133,7 +141,6 @@ public class PrivateTemplateButtonController {
     });
     txnManager.end();
   }
-
 
   /** レイアウト更新後にテンプレートノードとそれを表示するノード選択ビューを作成するクラス. */
   private class TemplateNodeViewCreator implements Runnable {

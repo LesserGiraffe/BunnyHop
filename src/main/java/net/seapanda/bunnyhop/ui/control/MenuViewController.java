@@ -342,7 +342,7 @@ public class MenuViewController {
       if (!nodesToDelete.isEmpty()) {
         location = new BhNodeLocation(nodesToDelete.getLast());
       }
-      List<Swapped> swappedNodes = BhNodePlacer.deleteNodes(nodesToDelete, true, context.userOpe());
+      List<Swapped> swappedNodes = BhNodePlacer.deleteNodes(nodesToDelete, context.userOpe());
       for (var swapped : swappedNodes) {
         swapped.newNode().findParentNode().getEventInvoker().onChildReplaced(
             swapped.oldNode(),

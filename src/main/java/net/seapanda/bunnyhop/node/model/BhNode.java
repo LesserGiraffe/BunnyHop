@@ -46,6 +46,8 @@ import net.seapanda.bunnyhop.service.undo.UserOperation;
 import net.seapanda.bunnyhop.utility.event.ConsumerInvoker;
 import net.seapanda.bunnyhop.utility.event.SimpleConsumerInvoker;
 import net.seapanda.bunnyhop.workspace.model.Workspace;
+import org.mozilla.javascript.Context;
+import org.mozilla.javascript.Scriptable;
 
 /**
  * ノードの基底クラス.
@@ -87,6 +89,7 @@ public abstract class BhNode extends SyntaxTreeNode {
   protected final transient NodeEventInvoker nodeEventInvoker;
   /** このノードに対応するビュー. */
   private transient BhNodeView view;
+  private transient Object userData;
 
   /** BhNode がとり得る状態. */
   public enum State {
@@ -217,6 +220,7 @@ public abstract class BhNode extends SyntaxTreeNode {
     this.factory = factory;
     this.dervReplacer = replacer;
     this.nodeEventInvoker = invoker;
+    userData = createEmptyJsObject();
   }
 
   /**
@@ -231,6 +235,7 @@ public abstract class BhNode extends SyntaxTreeNode {
     factory = org.factory;
     nodeEventInvoker = org.nodeEventInvoker;
     isDefault = org.isDefault;
+    userData = createEmptyJsObject();
     parentConnector = null;
     workspace = null;
     lastReplaced = null;
@@ -747,6 +752,13 @@ public abstract class BhNode extends SyntaxTreeNode {
     return Optional.ofNullable(view);
   }
 
+  /** 空の JavaScript のオブジェクトを作る. */
+  private Scriptable createEmptyJsObject() {
+    try (Context cx = Context.enter()) {
+      return cx.initStandardObjects();
+    }
+  }
+
   /**
    * ノードの入れ替えの結果変化のあったノード一式.
    *
@@ -782,6 +794,9 @@ public abstract class BhNode extends SyntaxTreeNode {
     private final ConsumerInvoker<CorruptionStateChangedEvent> onCorruptionStateChangedInvoker =
         new SimpleConsumerInvoker<>();
 
+    /** ノードの削除が確定したときのイベントハンドラを管理するオブジェクト. */
+    private final ConsumerInvoker<DeletionEvent> onDeletingInvoker = new SimpleConsumerInvoker<>();
+
     /** ノードが入れ替わったときのイベントハンドラ. */
     private final Consumer<? super Connector.ReplacementEvent> onNodeReplaced =
         this::onNodeReplaced;
@@ -814,6 +829,11 @@ public abstract class BhNode extends SyntaxTreeNode {
     /** ノードの破損の有無が変わったときのイベントハンドラのレジストリを取得する. */
     public ConsumerInvoker<CorruptionStateChangedEvent>.Registry getOnCorruptionStateChanged() {
       return onCorruptionStateChangedInvoker.getRegistry();
+    }
+
+    /** ノードの削除が確定したときのイベントハンドラのレジストリを取得する. */
+    public ConsumerInvoker<DeletionEvent>.Registry getOnDeleting() {
+      return onDeletingInvoker.getRegistry();
     }
 
     /** ノードのオリジナルノードが変わったときのイベントハンドラのレジストリを取得する. */
@@ -885,6 +905,14 @@ public abstract class BhNode extends SyntaxTreeNode {
   public record CorruptionStateChangedEvent(
       BhNode node, boolean isCorrupted, UserOperation userOpe) {}
 
+  /**
+   * 削除されるノードの情報を格納したレコード.
+   *
+   * @param node 削除されるノード
+   * @param cause 削除原因
+   * @param userOpe undo 用コマンドオブジェクト
+   */
+  public record DeletionEvent(BhNode node, CauseOfDeletion cause, UserOperation userOpe) {}
 
   /**
    * ノードのオリジナルノードが変更されたときの情報を格納したレコード.
@@ -896,6 +924,7 @@ public abstract class BhNode extends SyntaxTreeNode {
    */
   public record OriginalNodeChangeEvent(
       BhNode node, BhNode oldOriginal, BhNode newOriginal, UserOperation userOpe) {}
+
 
   /** 特定のノードのイベントハンドラを呼び出す機能を提供するクラス. */
   public class EventInvoker {
@@ -945,17 +974,20 @@ public abstract class BhNode extends SyntaxTreeNode {
     /**
      * ノードの削除前に呼ばれる処理を実行する.
      *
-     * @param nodesToDelete ノードと共に削除される予定のノード.
-     * @param causeOfDeletion ノードの削除原因
+     * @param nodesToDelete ノードと共に削除される予定のノード
+     * @param cause ノードの削除原因
      * @param userOpe undo 用コマンドオブジェクト
-     * @return 削除をキャンセルする場合 false. 続行する場合 true.
+     * @return 削除をキャンセルする場合 false.  続行する場合 true.
      */
     public boolean onDeletionRequested(
-        Collection<? extends BhNode> nodesToDelete,
-        CauseOfDeletion causeOfDeletion,
-        UserOperation userOpe) {
-      return nodeEventInvoker.onDeletionRequested(
-          BhNode.this, nodesToDelete, causeOfDeletion, userOpe);
+        Collection<? extends BhNode> nodesToDelete, CauseOfDeletion cause, UserOperation userOpe) {
+      boolean shouldDelete = nodeEventInvoker.onDeletionRequested(
+          BhNode.this, nodesToDelete, cause, userOpe);
+      if (shouldDelete) {
+        BhNode.this.getCallbackRegistry().onDeletingInvoker
+            .invoke(new DeletionEvent(BhNode.this, cause, userOpe));
+      }
+      return shouldDelete;
     }
 
     /**

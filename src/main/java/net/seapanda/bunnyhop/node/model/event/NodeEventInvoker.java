@@ -83,14 +83,14 @@ public interface NodeEventInvoker {
    *
    * @param target イベントハンドラが定義されたノード
    * @param nodesToDelete {@code target} と共に削除される予定のノード.
-   * @param causeOfDeletion {@code target} の削除原因
+   * @param cause {@code target} の削除原因
    * @param userOpe undo 用コマンドオブジェクト
    * @return 削除をキャンセルする場合 false. 続行する場合 true.
    */
   boolean onDeletionRequested(
       BhNode target,
       Collection<? extends BhNode> nodesToDelete,
-      CauseOfDeletion causeOfDeletion,
+      CauseOfDeletion cause,
       UserOperation userOpe);
 
   /**

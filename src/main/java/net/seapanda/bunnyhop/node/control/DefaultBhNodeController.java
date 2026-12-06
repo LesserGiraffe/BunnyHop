@@ -349,7 +349,7 @@ public class DefaultBhNodeController implements BhNodeController {
       if (!canDelete) {
         return;
       }
-      SequencedSet<Swapped> swappedNodes = BhNodePlacer.deleteNode(model, true, userOpe);
+      SequencedSet<Swapped> swappedNodes = BhNodePlacer.deleteNode(model, userOpe);
       for (Swapped swapped : swappedNodes) {
         swapped.newNode().findParentNode().getEventInvoker().onChildReplaced(
             swapped.oldNode(),

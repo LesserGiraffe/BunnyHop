@@ -8,7 +8,6 @@
   onRelatedNodesRequired="GetDerivationFamily.js"
   onJumpTargetRequired="GetOriginalNode.js"
   onCompileErrorChecking="CheckCompileErrorOfSemaphoreVar.js"
-  onDeletionRequested="CancelDeletionIfNotTemplate.js"
   onAliasAsked="OnAliasAsked.js"
   onUserDefinedNameAsked="OnUserDefinedNameAsked.js"
   version="bhn-0.1.0">

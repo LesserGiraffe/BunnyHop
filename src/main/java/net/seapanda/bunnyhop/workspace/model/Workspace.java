@@ -24,6 +24,7 @@ import java.util.SequencedSet;
 import java.util.function.Consumer;
 import net.seapanda.bunnyhop.node.model.BhNode;
 import net.seapanda.bunnyhop.node.model.TextNode;
+import net.seapanda.bunnyhop.node.model.event.CauseOfDeletion;
 import net.seapanda.bunnyhop.node.model.traverse.CallbackInvoker;
 import net.seapanda.bunnyhop.service.undo.UserOperation;
 import net.seapanda.bunnyhop.utility.event.ConsumerInvoker;
@@ -112,6 +113,7 @@ public class Workspace implements Serializable {
     registry.getOnBreakpointSet().add(cbRegistry.onNodeBreakpointSet);
     registry.getOnOriginalNodeChanged().add(cbRegistry.onOriginalNodeChanged);
     registry.getOnConnected().add(cbRegistry.onNodeConnected);
+    registry.getOnDeleting().add(cbRegistry.onNodeDeleting);
     if (node instanceof TextNode textNode) {
       textNode.getCallbackRegistry().getOnTextChanged().add(cbRegistry.onNodeTextChanged);
     }
@@ -169,11 +171,13 @@ public class Workspace implements Serializable {
     registry.getOnBreakpointSet().remove(cbRegistry.onNodeBreakpointSet);
     registry.getOnOriginalNodeChanged().remove(cbRegistry.onOriginalNodeChanged);
     registry.getOnConnected().remove(cbRegistry.onNodeConnected);
-    node.setWorkspace(null, userOpe);
-    nodeList.remove(node);
+    registry.getOnDeleting().remove(cbRegistry.onNodeDeleting);
     if (node instanceof TextNode textNode) {
       textNode.getCallbackRegistry().getOnTextChanged().remove(cbRegistry.onNodeTextChanged);
     }
+    node.setWorkspace(null, userOpe);
+    nodeList.remove(node);
+
   }
 
   /** ノードツリーの削除に伴うコールバック関数を呼ぶ. */
@@ -334,6 +338,10 @@ public class Workspace implements Serializable {
     private final ConsumerInvoker<NodeTextChangedEvent> onNodeTextChangedInvoker =
         new SimpleConsumerInvoker<>();
 
+    /** ワークスペースのノードの削除が確定したときのイベントハンドラを管理するオブジェクト. */
+    private final ConsumerInvoker<NodeDeletionEvent> onNodeDeletingInvoker =
+        new SimpleConsumerInvoker<>();
+
     /** ワークスペースの名前が変わったときのイベントハンドラを管理するオブジェクト. */
     private final ConsumerInvoker<NameChangedEvent> onNameChangedInvoker =
         new SimpleConsumerInvoker<>();
@@ -358,8 +366,13 @@ public class Workspace implements Serializable {
     private final Consumer<? super BhNode.OriginalNodeChangeEvent> onOriginalNodeChanged =
         this::onOriginalNodeChanged;
 
+    /** ワークスペースのテキストノードのテキストが変わったときのイベントハンドラ. */
     private final Consumer<? super TextNode.TextChangedEvent> onNodeTextChanged =
         this::onNodeTextChanged;
+
+    /** ワークスペースのノードの削除が確定したときのイベントハンドラ. */
+    private final Consumer<? super BhNode.DeletionEvent> onNodeDeleting =
+        this::onNodeDeleting;
 
     /** ワークスペースのノードの選択状態が変更されたときのイベントハンドラのレジストリを取得する. */
     public ConsumerInvoker<NodeSelectionEvent>.Registry getOnNodeSelectionStateChanged() {
@@ -391,31 +404,27 @@ public class Workspace implements Serializable {
       return onNodeRemovedInvoker.getRegistry();
     }
 
-    /**
-     * ワークスペースのルートノード一式に新しくルートノードが追加されたときのイベントハンドラを
-     * 登録 / 削除するためのオブジェクトを取得する.
-     */
+    /** ワークスペースのルートノード一式に新しくルートノードが追加されたときのイベントハンドラのレジストリを取得する. */
     public ConsumerInvoker<RootNodeAddedEvent>.Registry getOnRootNodeAdded() {
       return onRootNodeAddedInvoker.getRegistry();
     }
 
-    /**
-     * ワークスペースのルートノード一式からルートノードが削除されたときのイベントハンドラを
-     * 登録 / 削除するためのオブジェクトを取得する.
-     */
+    /** ワークスペースのルートノード一式からルートノードが削除されたときのイベントハンドラのレジストリを取得する. */
     public ConsumerInvoker<RootNodeRemovedEvent>.Registry getOnRootNodeRemoved() {
       return onRootNodeRemovedInvoker.getRegistry();
     }
 
-    /**
-     * ワークスペースの {@link TextNode} のテキストが変更されたときのイベントハンドラを
-     * 登録 / 削除するためのオブジェクトを取得する.
-     */
+    /** ワークスペースの {@link TextNode} のテキストが変更されたときのイベントハンドラのレジストリを取得する. */
     public ConsumerInvoker<NodeTextChangedEvent>.Registry getOnNodeTextChanged() {
       return onNodeTextChangedInvoker.getRegistry();
     }
 
-    /** ワークスペースの名前が変わったときのイベントハンドラを登録 / 削除するためのオブジェクトを取得する. */
+    /** ワークスペースのノードの削除が確定したときのイベントハンドラのレジストリを取得する.. */
+    public ConsumerInvoker<NodeDeletionEvent>.Registry getOnNodeDeleting() {
+      return onNodeDeletingInvoker.getRegistry();
+    }
+
+    /** ワークスペースの名前が変わったときのイベントハンドラのレジストリを取得する.. */
     public ConsumerInvoker<NameChangedEvent>.Registry getOnNameChanged() {
       return onNameChangedInvoker.getRegistry();
     }
@@ -469,6 +478,12 @@ public class Workspace implements Serializable {
     private void onNodeTextChanged(TextNode.TextChangedEvent event) {
       onNodeTextChangedInvoker.invoke(new NodeTextChangedEvent(
           Workspace.this, event.node(), event.oldText(), event.newText(), event.userOpe()));
+    }
+
+    /** ワークスペースのノードの削除が確定したときのイベントハンドラを呼び出す. */
+    private void onNodeDeleting(BhNode.DeletionEvent event) {
+      onNodeDeletingInvoker.invoke(
+          new NodeDeletionEvent(Workspace.this, event.node(), event.cause(), event.userOpe()));
     }
 
     /**
@@ -592,6 +607,19 @@ public class Workspace implements Serializable {
    */
   public record NodeTextChangedEvent(
       Workspace ws, TextNode node, String oldText, String newText, UserOperation userOpe) {}
+
+  /**
+   * ワークスペースの削除されるノードの情報を格納したレコード.
+   *
+   * <p>このイベントは, ワークスペースから取り除かれるだけではなく, ノードそのものが削除されるときに発行される.
+   *
+   * @param ws 削除されるノードが属しているワークスペース
+   * @param node 削除されるノード
+   * @param cause 削除原因
+   * @param userOpe undo 用コマンドオブジェクト
+   */
+  public record NodeDeletionEvent(
+      Workspace ws, BhNode node, CauseOfDeletion cause, UserOperation userOpe) {}
 
   /**
    * ワークスペース名が変わったときの情報を格納したレコード.

@@ -27,6 +27,7 @@ import net.seapanda.bunnyhop.service.script.BhScriptRepository;
 import net.seapanda.bunnyhop.utility.textdb.TextDatabase;
 import org.mozilla.javascript.Context;
 import org.mozilla.javascript.NativeObject;
+import org.mozilla.javascript.Scriptable;
 import org.mozilla.javascript.ScriptableObject;
 import org.mozilla.javascript.Undefined;
 
@@ -86,16 +87,24 @@ public class CommonDataSupplier {
   /** 各スクリプトが共通で使う JavaScript オブジェクトを生成する. */
   private Object createCommonJsObj() {
     if (!repository.allExist(scriptName)) {
-      return new NativeObject();
+      return createEmptyJsObject();
     }
+
     try (Context cx = Context.enter()) {
       Object jsObj = repository.getScript(scriptName)
             .exec(cx, createScriptScope(cx), Undefined.SCRIPTABLE_UNDEFINED);
-      return (jsObj instanceof NativeObject) ? jsObj : new NativeObject();
+      return (jsObj instanceof NativeObject) ? jsObj : createEmptyJsObject();
     } catch (Exception e) {
       LogManager.logger().error(e, "Failed to execute %s", scriptName);
     }
-    return new NativeObject();
+    return createEmptyJsObject();
+  }
+
+  /** 空の JavaScript のオブジェクトを作る. */
+  private Scriptable createEmptyJsObject() {
+    try (Context cx = Context.enter()) {
+      return cx.initStandardObjects();
+    }
   }
 
   private ScriptableObject createScriptScope(Context cx) {

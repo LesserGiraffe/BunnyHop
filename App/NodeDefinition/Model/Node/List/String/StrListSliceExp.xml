@@ -5,7 +5,6 @@
   entryPoint="selectable"
   nodeStyleID="StrListSliceExp.json"
   breakpoint="ignore"
-  onChildReplaced="OnChildOfListCtrlReplaced.js"
   onAliasAsked="OnAliasAsked.js"
   version="bhn-0.1.0">
 

@@ -67,6 +67,7 @@ public class WorkspaceSet {
     registry.getOnRootNodeAdded().add(cbRegistry.onRootNodeAdded);
     registry.getOnRootNodeRemoved().add(cbRegistry.onRootNodeRemoved);
     registry.getOnNodeTextChanged().add(cbRegistry.onNodeTextChanged);
+    registry.getOnNodeDeleting().add(cbRegistry.onNodeDeleting);
     registry.getOnNameChanged().add(cbRegistry.onWsNameChanged);
     userOpe.pushCmd(ope -> removeWorkspace(workspace, ope));
     cbRegistry.onWsAddedInvoker.invoke(new WorkspaceAddedEvent(this, workspace, userOpe));
@@ -92,6 +93,7 @@ public class WorkspaceSet {
     registry.getOnRootNodeAdded().remove(cbRegistry.onRootNodeAdded);
     registry.getOnRootNodeRemoved().remove(cbRegistry.onRootNodeRemoved);
     registry.getOnNodeTextChanged().remove(cbRegistry.onNodeTextChanged);
+    registry.getOnNodeDeleting().remove(cbRegistry.onNodeDeleting);
     registry.getOnNameChanged().remove(cbRegistry.onWsNameChanged);
     userOpe.pushCmd(ope -> addWorkspace(workspace, ope));
     cbRegistry.onWsRemovedInvoker.invoke(new WorkspaceRemovedEvent(this, workspace, userOpe));
@@ -104,7 +106,7 @@ public class WorkspaceSet {
         .filter(node -> node.getEventInvoker().onDeletionRequested(
             new ArrayList<>(rootNodes), CauseOfDeletion.WORKSPACE_DELETION, userOpe))
         .toList();
-    List<Swapped> swappedNodes = BhNodePlacer.deleteNodes(nodesToDelete, true, userOpe);
+    List<Swapped> swappedNodes = BhNodePlacer.deleteNodes(nodesToDelete, userOpe);
     for (var swapped : swappedNodes) {
       swapped.newNode().findParentNode().getEventInvoker().onChildReplaced(
           swapped.oldNode(),
@@ -211,7 +213,11 @@ public class WorkspaceSet {
     /** ワークスペースのセットの {@link TextNode} のテキストが変更されたときのイベントを管理するオブジェクト.*/
     private final ConsumerInvoker<NodeTextChangedEvent> onNodeTextChangedInvoker =
         new SimpleConsumerInvoker<>();
-    
+
+    /** ワークスペースのセットのノードの削除が確定したときのイベントハンドラを管理するオブジェクト.*/
+    private final ConsumerInvoker<NodeDeletionEvent> onNodeDeletingInvoker =
+        new SimpleConsumerInvoker<>();
+
     /** ワークスペースセットにワークスペースが追加されたときのイベントハンドラを管理するオブジェクト. */
     private final ConsumerInvoker<WorkspaceAddedEvent> onWsAddedInvoker =
         new SimpleConsumerInvoker<>();
@@ -261,6 +267,10 @@ public class WorkspaceSet {
     /** ワークスペースセットの {@link TextNode} のテキストが変更されたときのイベントハンドラ. */
     private final Consumer<? super Workspace.NodeTextChangedEvent> onNodeTextChanged =
         this::onNodeTextChanged;
+
+    /** ワークスペースセットのノードの削除が確定したときのイベントハンドラ. */
+    private final Consumer<? super Workspace.NodeDeletionEvent> onNodeDeleting =
+        this::onNodeDeleting;
 
     /** ワークスペースセットのワークスペースの名前が変更されたときのイベントハンドラ. */
     private final Consumer<? super Workspace.NameChangedEvent> onWsNameChanged =
@@ -336,6 +346,14 @@ public class WorkspaceSet {
      */
     public ConsumerInvoker<NodeTextChangedEvent>.Registry getOnNodeTextChanged() {
       return onNodeTextChangedInvoker.getRegistry();
+    }
+
+    /**
+     * ワークスペースセットのノードの削除が確定したときのイベントハンドラを
+     * 登録 / 削除するためのオブジェクトを取得する.
+     */
+    public ConsumerInvoker<NodeDeletionEvent>.Registry getOnNodeDeleting() {
+      return onNodeDeletingInvoker.getRegistry();
     }
 
     /**
@@ -434,6 +452,13 @@ public class WorkspaceSet {
               event.newText(),
               event.userOpe())
       );
+    }
+
+    /** ワークスペースセットのノードの削除が確定したときのイベントハンドラを呼ぶ. */
+    private void onNodeDeleting(Workspace.NodeDeletionEvent event) {
+      onNodeDeletingInvoker.invoke(
+          new NodeDeletionEvent(
+              WorkspaceSet.this, event.ws(), event.node(), event.cause(), event.userOpe()));
     }
 
     /** ワークスペースセットのワークスペースの名前が変更されたときのイベントハンドラを呼ぶ. */
@@ -570,6 +595,18 @@ public class WorkspaceSet {
       String oldText,
       String newText,
       UserOperation userOpe) {}
+
+  /**
+   * ワークスペースセットの削除されるノードの情報を格納したレコード.
+   *
+   * @param wss {@code ws} を保持するワークスペースセット
+   * @param ws 削除されるノードを保持するワークスペース
+   * @param node 削除されるノード
+   * @param cause 削除原因
+   * @param userOpe undo 用コマンドオブジェクト
+   */
+  public record NodeDeletionEvent(
+      WorkspaceSet wss, Workspace ws, BhNode node, CauseOfDeletion cause, UserOperation userOpe) {}
 
   /**
    * ワークスペースセットにワークスペースが追加されたときの情報を格納したレコード.
