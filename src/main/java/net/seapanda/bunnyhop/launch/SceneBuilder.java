@@ -332,7 +332,7 @@ class SceneBuilder {
     Workspace ws = wsFactory.create(wsName);
     Vec2D wsSize =
         new Vec2D(BhConstants.Ui.DEFAULT_WORKSPACE_WIDTH, BhConstants.Ui.DEFAULT_WORKSPACE_HEIGHT);
-    wsFactory.setMvc(ws, wsSize);
+    wsFactory.constructMvc(ws, wsSize);
     wssCtrl.getWorkspaceSet().addWorkspace(ws, new UserOperation());
   }
 

@@ -47,7 +47,7 @@ public class JsonProjectWriter {
    * @param workspaces これらの {@link Workspace} とその下にある {@link BhNode} を保存する.
    * @param filePath データを保存するファイルのパス.
    */
-  public static void export(SequencedSet<Workspace> workspaces, Path filePath)
+  public static void write(SequencedSet<Workspace> workspaces, Path filePath)
       throws JsonIOException, IOException {
     List<WorkspaceImage> wsi = workspaces.stream().map(JsonProjectWriter::convertToImage).toList();
     var image = new ProjectImage(

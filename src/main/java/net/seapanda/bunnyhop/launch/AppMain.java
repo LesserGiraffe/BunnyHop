@@ -167,9 +167,9 @@ public class AppMain extends Application {
       final var undoRedoAgent = new UndoRedoAgent(wss);
       final var derivativeCache = new DerivativeCache();
       final var nodeViewSuperVisor = new BhNodeViewSupervisor(wss);
-      final var mediator =
+      final var txnManager =
           new TransactionManagerImpl(derivativeCache, compileErrChecker, undoRedoAgent);
-      final var wssCtrl = new WorkspaceSetController(wss, mediator);
+      final var wssCtrl = new WorkspaceSetController(wss, txnManager);
       final var nodeSelViewProxy = new BhNodeSelectionViewManagerImpl(
           wssCtrl::addNodeSelectionView,
           wssCtrl::removeNodeSelectionView,
@@ -185,15 +185,16 @@ public class AppMain extends Application {
           nodeManifest.view.privateTemplateButton,
           viewStyleFactory,
           nodeSelViewFactory,
-          mediator,
-          nodeSelViewProxy);
+          nodeSelViewProxy,
+          txnManager,
+          stage::getScene);
       final var nodeViewFactory = new BhNodeViewFactoryImpl(viewStyleFactory);
       final var nodeRepository = new XmlBhNodeRepository(scriptRepository);
       final var trashCanCtrl = new TrashCanController();
       final var mvcBuilder = new BhNodeMvcBuilderImpl(
           nodeViewFactory,
           buttonFactory,
-          mediator,
+          txnManager,
           trashCanCtrl,
           wss,
           nodeSelViewProxy,
@@ -217,7 +218,7 @@ public class AppMain extends Application {
       final var wsFactory = new WorkspaceFactoryImpl(
           manifest.view.workspace,
           manifest.view.nodeShifter,
-          mediator,
+          txnManager,
           nodeSelViewProxy,
           msgService,
           nodeViewSuperVisor,
@@ -267,9 +268,9 @@ public class AppMain extends Application {
           new DebugMessageProcessorImpl(wss, debugger, entryPointPresenter, mainRoutineIds);
       final var msgProcessor = new IoMessageProcessorImpl(msgService);
       new BhRuntimeMessageDispatcher(
-          msgProcessor, debugMsgProcessor, simCmdProcessor, localRuntimeCtrl, mediator);
+          msgProcessor, debugMsgProcessor, simCmdProcessor, localRuntimeCtrl, txnManager);
       new BhRuntimeMessageDispatcher(
-          msgProcessor, debugMsgProcessor, simCmdProcessor, remoteRuntimeCtrl, mediator);
+          msgProcessor, debugMsgProcessor, simCmdProcessor, remoteRuntimeCtrl, txnManager);
       final var pastePosOffsetCount = new MutableInt(-2);
       final var copyAndPaste = new CopyAndPaste(
           nodeFactory,
@@ -291,7 +292,7 @@ public class AppMain extends Application {
           stage,
           wss,
           nodeCategoryBuilder.getCategoryRoot(),
-          mediator,
+          txnManager,
           nodeFactory,
           wsFactory,
           debugViewFactory,

@@ -46,6 +46,7 @@ import net.seapanda.bunnyhop.node.model.traverse.BhNodeWalker;
 import net.seapanda.bunnyhop.service.LogManager;
 import net.seapanda.bunnyhop.service.undo.UserOperation;
 import net.seapanda.bunnyhop.ui.view.ViewConstructionException;
+import net.seapanda.bunnyhop.utility.version.PrefixedVersion;
 import net.seapanda.bunnyhop.workspace.model.Workspace;
 import net.seapanda.bunnyhop.workspace.model.factory.WorkspaceFactory;
 
@@ -94,7 +95,7 @@ public class JsonProjectReader {
    * @param wsFactory ワークスペースの作成に使用するオブジェクト
    * @return インポートの結果を格納した {@link JsonProjectReader.Result} オブジェクト
    */
-  public static Result imports(
+  public static Result read(
         Path filePath,
         BhNodeFactory nodeFactory,
         WorkspaceFactory wsFactory) throws
@@ -165,7 +166,7 @@ public class JsonProjectReader {
       CorruptedSaveDataException,  
       IncompatibleSaveFormatException,
       ViewConstructionException {
-    checkSaveDataVersion(projImage.saveDataVersion);
+    checkSaveDataCompatibility(projImage.saveDataVersion);
     var wsList = new ArrayList<Workspace>();
     var rootNodes = new ArrayList<BhNode>();
     for (WorkspaceImage wsImage : projImage.getWorkspaceImages()) {
@@ -177,23 +178,43 @@ public class JsonProjectReader {
     return wsList;
   }
 
-  /** セーブデータのバージョンをチェックする. */
-  void checkSaveDataVersion(SaveDataVersion version) throws IncompatibleSaveFormatException {
-    if (version == null
-        || version.comparePrefix(BhConstants.SAVE_DATA_VERSION) != 0
-        || version.compareMajor(BhConstants.SAVE_DATA_VERSION) != 0
-        || version.compareMinor(BhConstants.SAVE_DATA_VERSION) > 0) {
+  /** セーブデータの互換性をチェックする. */
+  void checkSaveDataCompatibility(SaveDataVersion version) throws IncompatibleSaveFormatException {
+    if (version == null || !isCompatible(BhConstants.SAVE_DATA_VERSION, version)) {
       String msg = "Incompatible save data version : %s.\nSupported save data version: %s."
           .formatted(version, BhConstants.SAVE_DATA_VERSION);
       throw new IncompatibleSaveFormatException(msg, version);
     }
   }
 
+  /**
+   * {@code savedVersion} が {@code appVersion} と互換性があるか判定する.
+   *
+   * <p>プレフィックスとメジャーバージョンが一致しない場合は互換性なしと判定する.
+   * メジャーバージョンが 0 の場合はマイナーバージョンが一致することを要求し,
+   * メジャーバージョンが 1 以上の場合は {@code appVersion} のマイナーバージョンが
+   * {@code savedVersion} のマイナーバージョンより大きいことを要求する.
+   *
+   * @param appVersion アプリケーションが持つバージョン
+   * @param savedVersion 保存されたデータが持つバージョン
+   * @return {@code savedVersion} に互換性がある場合 true. そうでない場合 false.
+   */
+  private boolean isCompatible(PrefixedVersion appVersion, PrefixedVersion savedVersion) {
+    if (appVersion.comparePrefix(savedVersion) != 0
+        || appVersion.compareMajor(savedVersion) != 0) {
+      return false;
+    }
+    if (appVersion.major == 0) {
+      return appVersion.compareMinor(savedVersion) == 0;
+    }
+    return appVersion.compareMinor(savedVersion) > 0;
+  }
+
   /** {@code wsImage} から元となった {@link Workspace} を作成する. */
   private Workspace genWorkspace(WorkspaceImage wsImage)
       throws CorruptedSaveDataException, ViewConstructionException {
     Workspace ws = wsFactory.create(wsImage.name);
-    wsFactory.setMvc(ws, wsImage.size);
+    wsFactory.constructMvc(ws, wsImage.size);
     // ルートノードの追加
     var userOpe = new UserOperation();
     for (BhNodeImage nodeImage : wsImage.getRootNodes()) {
@@ -225,7 +246,7 @@ public class JsonProjectReader {
       node.setBreakpoint(nodeImage.isBreakpointSet, userOpe);
     }
     // ノードの互換性のチェックは行うが, 互換性がない場合でもノード復元は止めない.
-    checkNodeVersionCompatibility(nodeImage, node);
+    checkNodeCompatibility(nodeImage, node);
     checkIfCorrupted(nodeImage, node);
     buildDescendant(nodeImage, node);
 
@@ -266,19 +287,13 @@ public class JsonProjectReader {
   }
 
   /** {@link BhNodeImage} のバージョンと {@link BhNode} のバージョンに互換性があるか調べる. */
-  private boolean checkNodeVersionCompatibility(BhNodeImage nodeImage, BhNode node) {
-    BhNodeVersion imageVersion = nodeImage.version;
-    boolean isCompatible =
-        imageVersion.comparePrefix(node.getVersion()) == 0
-        && imageVersion.compareMajor(node.getVersion()) == 0
-        && imageVersion.compareMinor(node.getVersion()) <= 0;
-
-    if (!isCompatible) {
-      warnings.add(ImportWarning.INCOMPATIBLE_BH_NODE_VERSION);
-      incompatibleNodeVersionInfoList.add(
-          new IncompatibleNodeVersionInfo(node, nodeImage.version, node.getVersion()));
+  private void checkNodeCompatibility(BhNodeImage nodeImage, BhNode node) {
+    if (isCompatible(node.getVersion(), nodeImage.version)) {
+      return;
     }
-    return isCompatible;
+    warnings.add(ImportWarning.INCOMPATIBLE_BH_NODE_VERSION);
+    incompatibleNodeVersionInfoList.add(
+        new IncompatibleNodeVersionInfo(node, nodeImage.version, node.getVersion()));
   }
 
   /** 破損フラグをチェックする. */

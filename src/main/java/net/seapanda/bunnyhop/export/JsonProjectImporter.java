@@ -70,7 +70,7 @@ public class JsonProjectImporter implements ProjectImporter {
   public boolean imports(
       File saveFile, WorkspaceSet wss, boolean replaceAll, UserOperation userOpe) {
     try {
-      Result tmp = JsonProjectReader.imports(saveFile.toPath(), nodeFactory, wsFactory);
+      Result tmp = JsonProjectReader.read(saveFile.toPath(), nodeFactory, wsFactory);
       Result result = tmp;
       if (!replaceAll) {
         result = replaceDuplicateInstIds(wss, tmp.instanceIdToNode())

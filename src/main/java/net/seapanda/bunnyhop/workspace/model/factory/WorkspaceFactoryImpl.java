@@ -69,7 +69,7 @@ public class WorkspaceFactoryImpl implements WorkspaceFactory {
   }
 
   @Override
-  public WorkspaceView setMvc(Workspace ws, Vec2D size) throws ViewConstructionException {
+  public WorkspaceView constructMvc(Workspace ws, Vec2D size) throws ViewConstructionException {
     WorkspaceView view = new FxmlWorkspaceView(
             ws, size, workspaceViewFilePath, txnManager, currentWorkspaceZoomLevel);
     view.zoom(currentWorkspaceZoomLevel.get());

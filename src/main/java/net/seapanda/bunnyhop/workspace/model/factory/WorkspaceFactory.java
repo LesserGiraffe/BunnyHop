@@ -44,5 +44,5 @@ public interface WorkspaceFactory {
    * @return 引数で指定したワークスペースに対応する {@link WorkspaceView}.
    * @throws ViewConstructionException ワークスペースビューの作成に失敗した場合
    */
-  WorkspaceView setMvc(Workspace ws, Vec2D size) throws ViewConstructionException;
+  WorkspaceView constructMvc(Workspace ws, Vec2D size) throws ViewConstructionException;
 }

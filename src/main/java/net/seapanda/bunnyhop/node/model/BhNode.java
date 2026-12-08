@@ -46,8 +46,6 @@ import net.seapanda.bunnyhop.service.undo.UserOperation;
 import net.seapanda.bunnyhop.utility.event.ConsumerInvoker;
 import net.seapanda.bunnyhop.utility.event.SimpleConsumerInvoker;
 import net.seapanda.bunnyhop.workspace.model.Workspace;
-import org.mozilla.javascript.Context;
-import org.mozilla.javascript.Scriptable;
 
 /**
  * ノードの基底クラス.
@@ -89,7 +87,6 @@ public abstract class BhNode extends SyntaxTreeNode {
   protected final transient NodeEventInvoker nodeEventInvoker;
   /** このノードに対応するビュー. */
   private transient BhNodeView view;
-  private transient Object userData;
 
   /** BhNode がとり得る状態. */
   public enum State {
@@ -220,7 +217,6 @@ public abstract class BhNode extends SyntaxTreeNode {
     this.factory = factory;
     this.dervReplacer = replacer;
     this.nodeEventInvoker = invoker;
-    userData = createEmptyJsObject();
   }
 
   /**
@@ -235,7 +231,6 @@ public abstract class BhNode extends SyntaxTreeNode {
     factory = org.factory;
     nodeEventInvoker = org.nodeEventInvoker;
     isDefault = org.isDefault;
-    userData = createEmptyJsObject();
     parentConnector = null;
     workspace = null;
     lastReplaced = null;
@@ -750,13 +745,6 @@ public abstract class BhNode extends SyntaxTreeNode {
   /** このノードに対応するビューを取得する. */
   public Optional<BhNodeView> getView() {
     return Optional.ofNullable(view);
-  }
-
-  /** 空の JavaScript のオブジェクトを作る. */
-  private Scriptable createEmptyJsObject() {
-    try (Context cx = Context.enter()) {
-      return cx.initStandardObjects();
-    }
   }
 
   /**

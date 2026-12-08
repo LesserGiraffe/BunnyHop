@@ -121,6 +121,11 @@ public class TransactionContext {
     List.of(tasks).forEach(exclusiveTasks::remove);
   }
 
+  /** {@code tasks} で指定した {@link ExclusiveTask} のうち, 1 つでもロックされていれば true を返す. */
+  public boolean isAnyTaskLocked(ExclusiveTask... tasks) {
+    return exclusiveTasks.stream().anyMatch(List.of(tasks)::contains);
+  }
+
   /**
    * トランザクションが終了する直前に実行する処理のレジストリを取得する.
    *
@@ -130,4 +135,4 @@ public class TransactionContext {
   public ConsumerInvoker<TransactionContext>.Registry onTransactionEnding() {
     return onTransactionEnding.getRegistry();
   }
-}
+}

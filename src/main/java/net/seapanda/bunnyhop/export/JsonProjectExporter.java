@@ -24,10 +24,10 @@ import net.seapanda.bunnyhop.service.message.MessageService;
 import net.seapanda.bunnyhop.workspace.model.WorkspaceSet;
 
 /**
-  * ワークスペースセットの情報を JSON 形式で出力する機能を規定したインタフェース.
-  *
-  * @author K.Koike
-  */
+ * ワークスペースセットの情報を JSON 形式で出力する機能を規定したインタフェース.
+ *
+ * @author K.Koike
+ */
 public class JsonProjectExporter implements ProjectExporter {
 
   private final MessageService msgService;
@@ -40,7 +40,7 @@ public class JsonProjectExporter implements ProjectExporter {
   @Override
   public boolean export(File saveFile, WorkspaceSet wss) {
     try {
-      JsonProjectWriter.export(wss.getWorkspaces(), saveFile.toPath());
+      JsonProjectWriter.write(wss.getWorkspaces(), saveFile.toPath());
       msgService.info(TextDefs.Export.hasSaved.get(saveFile.getPath()));
       wss.setDirty(false);
       return true;

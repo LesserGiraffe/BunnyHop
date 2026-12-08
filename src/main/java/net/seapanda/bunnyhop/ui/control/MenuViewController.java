@@ -302,7 +302,7 @@ public class MenuViewController {
   private void paste(WorkspaceSet wss, TabPane workspaceSetTab) {
     TransactionContext context = txnManager.begin();
     try {
-      if (!context.lockTasks(ExclusiveTask.NODE_TREE_MODIFICATION)) {
+      if (context.isAnyTaskLocked(ExclusiveTask.NODE_TREE_MODIFICATION)) {
         return;
       }
       Workspace currentWs = wss.getCurrentWorkspace();
@@ -326,7 +326,7 @@ public class MenuViewController {
   private void delete(WorkspaceSet wss) {
     TransactionContext context = txnManager.begin();
     try {
-      if (!context.lockTasks(ExclusiveTask.NODE_TREE_MODIFICATION)) {
+      if (context.isAnyTaskLocked(ExclusiveTask.NODE_TREE_MODIFICATION)) {
         return;
       }
       Workspace currentWs = wss.getCurrentWorkspace();
@@ -360,7 +360,7 @@ public class MenuViewController {
   private void undo() {
     TransactionContext context = txnManager.begin();
     try {
-      if (!context.lockTasks(ExclusiveTask.NODE_TREE_MODIFICATION)) {
+      if (context.isAnyTaskLocked(ExclusiveTask.NODE_TREE_MODIFICATION)) {
         return;
       }
       undoRedoAgent.undo();
@@ -378,7 +378,7 @@ public class MenuViewController {
   private void redo() {
     TransactionContext context = txnManager.begin();
     try {
-      if (!context.lockTasks(ExclusiveTask.NODE_TREE_MODIFICATION)) {
+      if (context.isAnyTaskLocked(ExclusiveTask.NODE_TREE_MODIFICATION)) {
         return;
       }
       undoRedoAgent.redo();
@@ -518,7 +518,7 @@ public class MenuViewController {
     try {
       Vec2D size = new Vec2D(
           BhConstants.Ui.DEFAULT_WORKSPACE_WIDTH, BhConstants.Ui.DEFAULT_WORKSPACE_HEIGHT);
-      wsFactory.setMvc(ws, size);
+      wsFactory.constructMvc(ws, size);
     } catch (ViewConstructionException e) {
       LogManager.logger().error("Failed to create a workspace", e);
       return Optional.empty();
@@ -556,7 +556,7 @@ public class MenuViewController {
   private SourceSet collectExecutableNodes() {
     TransactionContext context = txnManager.begin();
     try {
-      if (!context.lockTasks(ExclusiveTask.NODE_TREE_MODIFICATION)) {
+      if (context.isAnyTaskLocked(ExclusiveTask.NODE_TREE_MODIFICATION)) {
         return null;
       }
       return sourceNodeCollector.collect();

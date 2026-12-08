@@ -22,8 +22,10 @@ import static net.seapanda.bunnyhop.service.accesscontrol.ExclusiveTask.NODE_TRE
 import java.util.LinkedHashSet;
 import java.util.Optional;
 import java.util.SequencedSet;
+import java.util.function.Supplier;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
@@ -50,6 +52,7 @@ public class PrivateTemplateButtonController {
   private final Button button;
   private final BhNodeSelectionViewManager nodeSelViewManager;
   private final BhNodeSelectionViewFactory nodeSelViewFactory;
+  private final Supplier<Scene> fnGetScene;
   private final SequencedSet<BhNode> templateNodes = new LinkedHashSet<>();
   /** {@link #node} のコンパニオンノードのビューを格納するノード選択ビュー. */
   private BhNodeSelectionView nodeSelView;
@@ -59,19 +62,24 @@ public class PrivateTemplateButtonController {
    *
    * @param node このノードの固有のテンプレートノードを作成する
    * @param button 管理するビュー
-   * @param txnManager トランザクションを管理するオブジェクト
+   * @param nodeSelViewFactory ノード選択ビューのファクトリオブジェクト
    * @param nodeSelViewManager ボタン押下時に操作するノード選択ビューの管理オブジェクト
+   * @param txnManager トランザクションを管理するオブジェクト
+   * @param fnGetScene button を配置する {@link Scene} を返す関数. <br>
+   *                   {@link Button#getScene()} が返す {@link Scene} が解決されていない場合があるので必要.
    */
   public PrivateTemplateButtonController(
       BhNode node,
       Button button,
       BhNodeSelectionViewFactory nodeSelViewFactory,
+      BhNodeSelectionViewManager nodeSelViewManager,
       TransactionManager txnManager,
-      BhNodeSelectionViewManager nodeSelViewManager) {
+      Supplier<Scene> fnGetScene) {
     this.node = node;
     this.button = button;
     this.nodeSelViewFactory = nodeSelViewFactory;
     this.nodeSelViewManager = nodeSelViewManager;
+    this.fnGetScene = fnGetScene;
     setEventHandlers(txnManager);
     scheduleTemplateNodeCreation(txnManager);
   }
@@ -134,10 +142,8 @@ public class PrivateTemplateButtonController {
     }
     TransactionContext context = txnManager.begin();
     context.onTransactionEnding().add(ctx -> {
-      txnManager.begin();
-      if (ctx.lockTasks(NODE_TREE_MODIFICATION)) {
-        button.getScene().addPostLayoutPulseListener(new TemplateNodeViewCreator(ctx));
-      }
+      ctx.manager().begin();
+      fnGetScene.get().addPostLayoutPulseListener(new TemplateNodeViewCreator(ctx));
     });
     txnManager.end();
   }
@@ -153,13 +159,19 @@ public class PrivateTemplateButtonController {
 
     @Override
     public void run() {
-      Platform.runLater(() -> createTemplateNodeViews(context.userOpe()));
-      button.getScene().removePostLayoutPulseListener(this);
+      Platform.runLater(this::createTemplateNodeViews);
+      fnGetScene.get().removePostLayoutPulseListener(this);
     }
 
     /** テンプレートノードとそれを表示するノード選択ビューを作成する. */
-    private void createTemplateNodeViews(UserOperation userOpe) {
+    private void createTemplateNodeViews() {
+      if (context.isAnyTaskLocked(NODE_TREE_MODIFICATION)) {
+        var msg = "Try to create private template nodes while node trees are being modified.";
+        LogManager.logger().error(msg);
+        return;
+      }
       try {
+        UserOperation userOpe = context.userOpe();
         nodeSelView = createNodeSelectionView();
         if (nodeSelView == null) {
           return;
@@ -170,7 +182,6 @@ public class PrivateTemplateButtonController {
           invokeOnCreatedAsTemplate(node, userOpe);
         });
       } finally {
-        context.releaseTasks(NODE_TREE_MODIFICATION);
         context.manager().end();
       }
     }

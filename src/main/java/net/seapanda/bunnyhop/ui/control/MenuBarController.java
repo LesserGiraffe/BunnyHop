@@ -41,6 +41,7 @@ import net.seapanda.bunnyhop.compiler.api.BhCompilerInfo;
 import net.seapanda.bunnyhop.export.ProjectExporter;
 import net.seapanda.bunnyhop.export.ProjectImporter;
 import net.seapanda.bunnyhop.runtime.api.BhRuntimeInfo;
+import net.seapanda.bunnyhop.service.accesscontrol.ExclusiveTask;
 import net.seapanda.bunnyhop.service.accesscontrol.TransactionContext;
 import net.seapanda.bunnyhop.service.accesscontrol.TransactionManager;
 import net.seapanda.bunnyhop.service.message.MessageService;
@@ -223,22 +224,19 @@ public class MenuBarController {
 
   /** ロードボタン押下時の処理. */
   private void load(WorkspaceSet wss) {
-    FileChooser fileChooser = new FileChooser();
-    fileChooser.setTitle(TextDefs.Import.FileChooser.title.get());
-    fileChooser.setInitialDirectory(getInitDir());
-    fileChooser.getExtensionFilters().addAll(
-      new FileChooser.ExtensionFilter("BunnyHop Files", "*.bnh"),
-      new FileChooser.ExtensionFilter("All Files", "*.*"));
-    File selectedFile = fileChooser.showOpenDialog(menuBar.getScene().getWindow());
-    if (selectedFile == null) {
-      return;
-    }
-    Optional<Boolean> clearWs = askIfClearOldWs();
-    if (clearWs.isEmpty()) {
-      return;
-    }
     TransactionContext context = txnManager.begin();
+    if (context.isAnyTaskLocked(ExclusiveTask.NODE_TREE_MODIFICATION)) {
+      return;
+    }
     try {
+      File selectedFile = selectSaveFile();
+      if (selectedFile == null) {
+        return;
+      }
+      Optional<Boolean> clearWs = askIfClearOldWs();
+      if (clearWs.isEmpty()) {
+        return;
+      }
       boolean success = importer.imports(selectedFile, wss, clearWs.get(), context.userOpe());
       if (success) {
         currentSaveFile = selectedFile;
@@ -247,6 +245,21 @@ public class MenuBarController {
     } finally {
       txnManager.end();
     }
+  }
+
+  /**
+   * ファイル選択ダイアログを開いて, セーブファイルを選択させる.
+   *
+   * @return 選択されたセーブファイル.  選択がキャンセルされた場合 null.
+   */
+  private File selectSaveFile() {
+    FileChooser fileChooser = new FileChooser();
+    fileChooser.setTitle(TextDefs.Import.FileChooser.title.get());
+    fileChooser.setInitialDirectory(getInitDir());
+    fileChooser.getExtensionFilters().addAll(
+      new FileChooser.ExtensionFilter("BunnyHop Files", "*.bnh"),
+      new FileChooser.ExtensionFilter("All Files", "*.*"));
+    return fileChooser.showOpenDialog(menuBar.getScene().getWindow());
   }
 
   /**

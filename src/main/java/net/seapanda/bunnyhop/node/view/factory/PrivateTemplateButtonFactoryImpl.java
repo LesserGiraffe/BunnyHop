@@ -17,6 +17,8 @@
 package net.seapanda.bunnyhop.node.view.factory;
 
 import java.nio.file.Path;
+import java.util.function.Supplier;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import net.seapanda.bunnyhop.node.control.PrivateTemplateButtonController;
 import net.seapanda.bunnyhop.node.model.BhNode;
@@ -38,21 +40,24 @@ public class PrivateTemplateButtonFactoryImpl implements PrivateTemplateButtonFa
   private final Path buttonFilePath;
   private final BhNodeViewStyleFactory viewStyleFactory;
   private final BhNodeSelectionViewFactory nodeSelViewFactory;
-  private final TransactionManager txnManager;
   private final BhNodeSelectionViewManager nodeSelViewManager;
+  private final TransactionManager txnManager;
+  private final Supplier<Scene> fnGetScene;
 
   /** コンストラクタ. */
   public PrivateTemplateButtonFactoryImpl(
       Path buttonFilePath,
       BhNodeViewStyleFactory viewStyleFactory,
       BhNodeSelectionViewFactory nodeSelViewFactory,
+      BhNodeSelectionViewManager nodeSelViewManager,
       TransactionManager txnManager,
-      BhNodeSelectionViewManager nodeSelViewManager) {
+      Supplier<Scene> fnGetScene) {
     this.buttonFilePath = buttonFilePath;
     this.viewStyleFactory = viewStyleFactory;
     this.nodeSelViewFactory = nodeSelViewFactory;
-    this.txnManager = txnManager;
     this.nodeSelViewManager = nodeSelViewManager;
+    this.txnManager = txnManager;
+    this.fnGetScene = fnGetScene;
   }
 
   @Override
@@ -62,7 +67,7 @@ public class PrivateTemplateButtonFactoryImpl implements PrivateTemplateButtonFa
         : new BhNodeViewStyle();
     var button = new PrivateTemplateButton(buttonFilePath, style.commonPart.privateTemplate);
     new PrivateTemplateButtonController(
-        node, button, nodeSelViewFactory, txnManager, nodeSelViewManager);
+        node, button, nodeSelViewFactory, nodeSelViewManager, txnManager, fnGetScene);
     return button;
   }
 }
