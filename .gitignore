@@ -18,6 +18,7 @@ google-java-format_windows-x86-64.exe
 /App/Jlib
 /App/UserData/Text
 /App/UserData/Audio
+/App/Simulator/Locales/note.txt
 /misc
 /out
 /BunnyHop.iml
