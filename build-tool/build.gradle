@@ -142,11 +142,10 @@ task jlink(type: Exec) {
     ant.copy(todir: "$projectDir/../$projName/$appDirName") {
       fileset(dir: "$projectDir/../$appDirName")
     }
-    delete fileTree("$projectDir/../$projName/$appDirName/Log"){}
-    delete fileTree("$projectDir/../$projName/$appDirName/Compiled"){}
-    delete fileTree("$projectDir/../$projName/$appDirName/UserData/Text"){}
-    delete fileTree("$projectDir/../$projName/$appDirName/UserData/Audio"){}
-    delete fileTree("$projectDir/../$projName/$appDirName/Settings"){}
+    delete "$projectDir/../$projName/$appDirName/Log"
+    delete "$projectDir/../$projName/$appDirName/Compiled"
+    delete "$projectDir/../$projName/$appDirName/UserData"
+    delete "$projectDir/../$projName/$appDirName/Settings"
     delete files("$projectDir/../$projName/release")
   }
 }
@@ -162,7 +161,6 @@ task runSelfContained(type: Exec) {
 }
 
 task runBhProgram(type: Exec) {
-
   doFirst {
     standardInput = System.in
     commandLine (
