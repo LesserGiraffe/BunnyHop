@@ -1,83 +1,85 @@
 let nodeToSuffixPos = {
-  'BinaryBoolExp':            ['*', '*', 'BinaryBoolOpe'],
-  'BinaryColorExp':           ['*', '*', 'BinaryColorOpe'],
-  'FourArithExp':             ['*', '*', 'FourArithOpe'],
-  'MaxMinExp':                ['*', '*', 'MaxMinOpe'],
-  'NumRoundExp':              ['*', '*', 'NumRoundOpe'],
-  'CheckNumTypeExp':          ['*', '*', 'Function'],
-  'NumListMaxMinExp':         ['*', '*', 'MaxMinOpe'],
-  'StrListMaxMinExp':         ['*', '*', 'MaxMinOpe'],
-  'MeasureSoundPressureExp':  ['*', '*', 'MeasureOpe'],
-  'ExtensionFuncExp':         ['*', '*', 'ExtensionAddSubOpe'],
-  'ExtensionFuncStat':        ['*', '*', 'ExtensionAddSubOpe']
+  'idBinaryBoolExp':            ['*', '*', 'BinaryBoolOpe'],
+  'idBinaryColorExp':           ['*', '*', 'BinaryColorOpe'],
+  'idFourArithExp':             ['*', '*', 'FourArithOpe'],
+  'idMaxMinExp':                ['*', '*', 'MaxMinOpe'],
+  'idNumRoundExp':              ['*', '*', 'NumRoundOpe'],
+  'idCheckNumTypeExp':          ['*', '*', 'Function'],
+  'idNumListMaxMinExp':         ['*', '*', 'MaxMinOpe'],
+  'idStrListMaxMinExp':         ['*', '*', 'MaxMinOpe'],
+  'idMeasureSoundPressureExp':  ['*', '*', 'MeasureOpe'],
+  'idExtensionFuncExp':         ['*', '*', 'ExtensionAddSubOpe'],
+  'idExtensionFuncStat':        ['*', '*', 'ExtensionAddSubOpe'],
+  'idSpecialNumLiteralExp':     ['*', '*', 'NumLiteral']
 };
 
 let nodeToNamePos = {
-  'VoidFuncDef':    ['*', '*', 'FuncName', '*'],
-  'VoidFuncCall':   ['*', 'FuncName', '*'],
-  'MutexBlockDecl': ['*', 'MutexBlockName', '*'],
-  'MutexBlockStat': ['*', 'MutexBlockName', '*'],
-  'SyncTimerDecl':  ['*', 'SyncTimerName', '*'],
-  'SyncTimerVar':   ['*', 'SyncTimerName', '*'],
-  'SemaphoreDecl':  ['*', 'SemaphoreName', '*'],
-  'SemaphoreVar':   ['*', 'SemaphoreName', '*'],
+  'idVoidFuncDef':    ['*', '*', 'FuncName', '*'],
+  'idVoidFuncCall':   ['*', 'FuncName', '*'],
+  'idMutexBlockDecl': ['*', 'MutexBlockName', '*'],
+  'idMutexBlockStat': ['*', 'MutexBlockName', '*'],
+  'idSyncTimerDecl':  ['*', 'SyncTimerName', '*'],
+  'idSyncTimerVar':   ['*', 'SyncTimerName', '*'],
+  'idSemaphoreDecl':  ['*', 'SemaphoreName', '*'],
+  'idSemaphoreVar':   ['*', 'SemaphoreName', '*'],
 
-  'BoolListDecl':    ['*', 'ListName', '*'],
-  'BoolList':        ['*', 'ListName', '*'],
-  'BoolListArg':     ['*', 'ListName', '*'],
-  'BoolListOutArg':  ['*', 'ListName', '*'],
-  'BoolVarDecl':     ['*', 'VarName', '*'],
-  'BoolVar':         ['*', 'VarName', '*'],
-  'BoolArg':         ['*', 'VarName', '*'],
-  'BoolOutArg':      ['*', 'VarName', '*'],
+  'idBoolListDecl':    ['*', 'ListName', '*'],
+  'idBoolList':        ['*', 'ListName', '*'],
+  'idBoolListArg':     ['*', 'ListName', '*'],
+  'idBoolListOutArg':  ['*', 'ListName', '*'],
+  'idBoolVarDecl':     ['*', 'VarName', '*'],
+  'idBoolVar':         ['*', 'VarName', '*'],
+  'idBoolArg':         ['*', 'VarName', '*'],
+  'idBoolOutArg':      ['*', 'VarName', '*'],
 
-  'ColorListDecl':   ['*', 'ListName', '*'],
-  'ColorList':       ['*', 'ListName', '*'],
-  'ColorListArg':    ['*', 'ListName', '*'],
-  'ColorListOutArg': ['*', 'ListName', '*'],
-  'ColorVarDecl':    ['*', 'VarName', '*'],
-  'ColorVar':        ['*', 'VarName', '*'],
-  'ColorArg':        ['*', 'VarName', '*'],
-  'ColorOutArg':     ['*', 'VarName', '*'],
+  'idColorListDecl':   ['*', 'ListName', '*'],
+  'idColorList':       ['*', 'ListName', '*'],
+  'idColorListArg':    ['*', 'ListName', '*'],
+  'idColorListOutArg': ['*', 'ListName', '*'],
+  'idColorVarDecl':    ['*', 'VarName', '*'],
+  'idColorVar':        ['*', 'VarName', '*'],
+  'idColorArg':        ['*', 'VarName', '*'],
+  'idColorOutArg':     ['*', 'VarName', '*'],
 
-  'NumListDecl':     ['*', 'ListName', '*'],
-  'NumList':         ['*', 'ListName', '*'],
-  'NumListArg':      ['*', 'ListName', '*'],
-  'NumListOutArg':   ['*', 'ListName', '*'],
-  'NumVarDecl':      ['*', 'VarName', '*'],
-  'NumVar':          ['*', 'VarName', '*'],
-  'NumArg':          ['*', 'VarName', '*'],
-  'NumOutArg':       ['*', 'VarName', '*'],
+  'idNumListDecl':     ['*', 'ListName', '*'],
+  'idNumList':         ['*', 'ListName', '*'],
+  'idNumListArg':      ['*', 'ListName', '*'],
+  'idNumListOutArg':   ['*', 'ListName', '*'],
+  'idNumVarDecl':      ['*', 'VarName', '*'],
+  'idNumVar':          ['*', 'VarName', '*'],
+  'idNumArg':          ['*', 'VarName', '*'],
+  'idNumOutArg':       ['*', 'VarName', '*'],
 
-  'SoundListDecl':   ['*', 'ListName', '*'],
-  'SoundList':       ['*', 'ListName', '*'],
-  'SoundListArg':    ['*', 'ListName', '*'],
-  'SoundListOutArg': ['*', 'ListName', '*'],
-  'SoundVarDecl':    ['*', 'VarName', '*'],
-  'SoundVar':        ['*', 'VarName', '*'],
-  'SoundArg':        ['*', 'VarName', '*'],
-  'SoundOutArg':     ['*', 'VarName', '*'],
+  'idSoundListDecl':   ['*', 'ListName', '*'],
+  'idSoundList':       ['*', 'ListName', '*'],
+  'idSoundListArg':    ['*', 'ListName', '*'],
+  'idSoundListOutArg': ['*', 'ListName', '*'],
+  'idSoundVarDecl':    ['*', 'VarName', '*'],
+  'idSoundVar':        ['*', 'VarName', '*'],
+  'idSoundArg':        ['*', 'VarName', '*'],
+  'idSoundOutArg':     ['*', 'VarName', '*'],
 
-  'StrListDecl':     ['*', 'ListName', '*'],
-  'StrList':         ['*', 'ListName', '*'],
-  'StrListArg':      ['*', 'ListName', '*'],
-  'StrListOutArg':   ['*', 'ListName', '*'],
-  'StrVarDecl':      ['*', 'VarName', '*'],
-  'StrVar':          ['*', 'VarName', '*'],
-  'StrArg':          ['*', 'VarName', '*'],
-  'StrOutArg':       ['*', 'VarName', '*']
+  'idStrListDecl':     ['*', 'ListName', '*'],
+  'idStrList':         ['*', 'ListName', '*'],
+  'idStrListArg':      ['*', 'ListName', '*'],
+  'idStrListOutArg':   ['*', 'ListName', '*'],
+  'idStrVarDecl':      ['*', 'VarName', '*'],
+  'idStrVar':          ['*', 'VarName', '*'],
+  'idStrArg':          ['*', 'VarName', '*'],
+  'idStrOutArg':       ['*', 'VarName', '*']
 };
 
 let nodeToOptionAndTextId = {
-  'MoveStat':           [ ['*', '*', 'MoveOpe'],     ['node', 'move-opts'] ],
-  'AnyListSpliceStat': [ ['*', '*', 'Function'],    ['node', 'list-splice-opts'] ],
-  'AnyCompExp':         [ ['*', '*', 'CompOpe'],     ['node', 'math-comp-opts'] ],
-  'NumCompExp':         [ ['*', '*', 'CompOpe'],     ['node', 'math-comp-opts'] ],
-  'StrCompExp':         [ ['*', '*', 'CompOpe'],     ['node', 'math-comp-opts'] ]
+  'idMoveStat':           [ ['*', '*', 'MoveOpe'],     ['node', 'move-opts'] ],
+  'idAnyListSpliceStat':  [ ['*', '*', 'Function'],    ['node', 'list-splice-opts'] ],
+  'idAnyCompExp':         [ ['*', '*', 'CompOpe'],     ['node', 'math-comp-opts'] ],
+  'idNumCompExp':         [ ['*', '*', 'CompOpe'],     ['node', 'math-comp-opts'] ],
+  'idStrCompExp':         [ ['*', '*', 'CompOpe'],     ['node', 'math-comp-opts'] ]
 };
 
 function getAliasId() {
-  let suffixPos = nodeToSuffixPos[bhThis.getSymbolName()];
+  let nodeId = String(bhThis.getId());
+  let suffixPos = nodeToSuffixPos[nodeId];
   let part = bhThis.getSymbolName();
   if (suffixPos) {
     part += '${' + bhThis.findDescendantOf(suffixPos).getText() + '}';
@@ -104,17 +106,18 @@ function replaceName(namePos) {
  */
 function replaceOption(optionPos, textId) {
   let opt = bhThis.findDescendantOf(optionPos).getText();
-  textId.push(opt);
+  textId = [...textId, opt];
   return alias.replace('${option}', bhTextDb.get(textId));
 }
 
 (function() {
-  let namePos = nodeToNamePos[bhThis.getSymbolName()];
+  let nodeId = String(bhThis.getId());
+  let namePos = nodeToNamePos[nodeId];
   if (namePos) {
     return replaceName(namePos);
   }
 
-  let [option, textId] = nodeToOptionAndTextId[bhThis.getSymbolName()] || [null, null];
+  let [option, textId] = nodeToOptionAndTextId[nodeId] ?? [null, null];
   if (option) {
     return replaceOption(option, textId)
   }

@@ -14,6 +14,12 @@
       "div": "÷"
     },
 
+    "special-num-opts": {
+      "infinity": "＋むげん大",
+      "-inifinity": "－むげん大",
+      "nan": "非数 (ひすう)"
+    },
+
     "eye-opts": {
       "both": "りょう目",
       "right": "右目",
@@ -360,6 +366,9 @@
       "BoolLiteralExp": "真偽値 (しんぎち)",
       "ColorLiteralExp": "色",
       "NumLiteralExp": "すうち",
+      "NumLiteralExp${Infinity}": "＋むげん大",
+      "NumLiteralExp${-Infinity}": "－むげん大",
+      "NumLiteralExp${NaN}": "非数 (ひすう)",
       "FreqSoundLiteralExp": "音",
       "ScaleSoundLiteralExp": "音",
       "NewLine": "かい行",
@@ -382,7 +391,7 @@
       "PrintStat": "文字れつを出力する",
       "CheckNumTypeExp${finite}": "ゆうげんの あたいか しらべる",
       "CheckNumTypeExp${infinite}": "+/- むげん大の あたいか しらべる",
-      "CheckNumTypeExp${nan}": "非数か しらべる",
+      "CheckNumTypeExp${nan}": "非数 (ひすう) か しらべる",
       "SaveTextStat": "テキストデータをファイルに ほぞんする",
       "LoadTextExp": "テキストデータをファイルから読みだす",
       "GetTextFilesExp": "テキストファイルのいちらんを しゅとくする",

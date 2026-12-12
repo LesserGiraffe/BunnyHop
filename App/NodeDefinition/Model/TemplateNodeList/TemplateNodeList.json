@@ -29,7 +29,8 @@
       "idNumPowExp",
       "idNumClampExp",
       "idMeasureDistanceExp",
-      "idGetTimeSinceProgramStartedExp"]
+      "idGetTimeSinceProgramStartedExp",
+      "idSpecialNumLiteralExp"]
   },
 
   "${node-category}{string}": {
