@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package net.seapanda.bunnyhop.configulator;
+package net.seapanda.bunnyhop.configurator;
 
 /**
  * 言語の種類を規定した列挙型.

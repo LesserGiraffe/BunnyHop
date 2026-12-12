@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package net.seapanda.bunnyhop.configulator;
+package net.seapanda.bunnyhop.configurator;
 
 import static net.seapanda.bunnyhop.utility.Utility.execPath;
 
