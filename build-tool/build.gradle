@@ -146,6 +146,8 @@ task jlink(type: Exec) {
     delete "$projectDir/../$projName/$appDirName/Compiled"
     delete "$projectDir/../$projName/$appDirName/UserData"
     delete "$projectDir/../$projName/$appDirName/Settings"
+    delete "$projectDir/../$projName/$appDirName/Simulator/Locales/Font"
+    delete "$projectDir/../$projName/$appDirName/Simulator/Locales/note.txt"
     delete files("$projectDir/../$projName/release")
   }
 }
